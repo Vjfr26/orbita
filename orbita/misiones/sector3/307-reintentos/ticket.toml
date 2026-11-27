@@ -1,0 +1,22 @@
+id = "ORB-307"
+sector = 3
+orden = 7
+titulo = "Reintentar los envíos a la Tierra"
+tipo = "tarea"
+prioridad = "alta"
+archivo = "envio.py"
+xp = 110
+minutos = 15
+conceptos = ["funciones como argumento", "try/except", "raise"]
+descripcion = """
+La antena pierde la señal a ratos. `enviar_con_reintentos(enviar, intentos)` recibe la función
+que envía y tiene que intentarlo hasta `intentos` veces si falla con `ConnectionError`.
+Cualquier otro error es un fallo de verdad: se deja pasar sin reintentar.
+"""
+criterios = [
+  "Devuelve lo que devuelva `enviar()` en cuanto funciona",
+  "Con ConnectionError lo vuelve a intentar, hasta `intentos` veces en total",
+  "Si fallan todos, lanza el último ConnectionError",
+  "Cualquier otro error sale a la primera, sin reintentar",
+]
+pista_inicial = "Un for con un try dentro. Si funciona, return; si es el último intento, raise sin nada más relanza el error."

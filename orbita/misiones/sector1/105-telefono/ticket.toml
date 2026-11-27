@@ -1,0 +1,20 @@
+id = "ORB-105"
+sector = 1
+orden = 5
+titulo = "Los teléfonos de contacto llegan cada uno a su manera"
+tipo = "tarea"
+prioridad = "media"
+archivo = "telefonos.py"
+xp = 70
+minutos = 10
+conceptos = ["textos", "métodos de str", "validación"]
+descripcion = """
+Los contactos de emergencia se guardan como los escribe cada uno: con espacios, guiones,
+con prefijo o sin él. Implementa `normalizar_telefono(texto)` para dejarlos todos igual.
+"""
+criterios = [
+  "Devuelve el formato «+351 912 345 678»",
+  "Acepta espacios, guiones, puntos y paréntesis",
+  "Acepta el prefijo +351, 00351 o nada",
+  "El número tiene 9 cifras y empieza por 9 (móvil) o 2 (fijo); si no, ValueError",
+]

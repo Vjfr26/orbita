@@ -1,0 +1,20 @@
+id = "ORB-708"
+sector = 7
+orden = 8
+titulo = "La cápsula de entrenamiento, sin red"
+tipo = "pruebas"
+prioridad = "alta"
+archivo = "reservas.py"
+xp = 180
+minutos = 22
+conceptos = ["suite completa", "fixtures", "parametrize", "pytest.raises"]
+descripcion = """
+La agenda de la cápsula de entrenamiento lleva horarios, ocupación, un límite de tres reservas por
+semana y cancelaciones. Escribe la batería de pruebas entera: hay seis versiones rotas esperando.
+"""
+criterios = [
+  "Cubren reservar, cancelar y libres, con sus errores",
+  "Pasan con reservas.py tal como está",
+  "Pillan las seis versiones rotas",
+]
+pista_inicial = "La semana es la de isocalendar(), con su año: la semana 48 de 2025 no es la 48 de 2026."

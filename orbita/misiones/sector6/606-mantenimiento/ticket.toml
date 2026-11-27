@@ -1,0 +1,21 @@
+id = "ORB-606"
+sector = 6
+orden = 6
+titulo = "La cola de mantenimiento ignora las urgencias"
+tipo = "tarea"
+prioridad = "alta"
+archivo = "mantenimiento.py"
+xp = 110
+minutos = 15
+conceptos = ["__lt__", "heapq", "__len__", "orden estable"]
+descripcion = """
+La cola atiende por orden de llegada, así que una fuga de oxígeno espera detrás de cambiar una bombilla.
+La prioridad va de 1 (lo más urgente) a 5 (lo que puede esperar).
+"""
+criterios = [
+  "siguiente() saca y devuelve la tarea más urgente",
+  "Con la misma prioridad, la que llegó antes",
+  "Con la cola vacía, siguiente() devuelve None",
+  "sorted() de una lista de tareas las ordena por prioridad",
+]
+pista_inicial = "heapq con tuplas (prioridad, turno, tarea) resuelve los empates. Para sorted(), Tarea necesita __lt__."

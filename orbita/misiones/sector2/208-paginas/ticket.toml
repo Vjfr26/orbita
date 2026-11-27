@@ -1,0 +1,22 @@
+id = "ORB-208"
+sector = 2
+orden = 8
+titulo = "Nadie ha probado el paginador de la radio"
+tipo = "pruebas"
+prioridad = "alta"
+archivo = "paginas.py"
+xp = 120
+minutos = 15
+conceptos = ["pytest", "bordes", "slicing"]
+descripcion = """
+`paginar(elementos, por_pagina, pagina)` reparte el historial de mensajes de la radio en páginas
+(la primera es la 1). Funciona, pero no tiene ni una prueba y van a tocarlo.
+Escribe las pruebas en `test_paginas.py`: Órbita las pasará contra el código bueno y contra
+cinco versiones rotas.
+"""
+criterios = [
+  "Tus pruebas pasan con paginas.py tal como está",
+  "Pillan las cinco versiones rotas que tiene preparadas Órbita",
+  "Piensa en los bordes: la primera, la última, fuera de rango y tamaños raros",
+]
+pista_inicial = "Cada versión rota falla en un borde distinto. Prueba la última página a medias, la de después y números que no tienen sentido."

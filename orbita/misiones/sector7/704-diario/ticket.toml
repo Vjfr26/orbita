@@ -1,0 +1,20 @@
+id = "ORB-704"
+sector = 7
+orden = 4
+titulo = "El diario de a bordo, sin una sola prueba"
+tipo = "pruebas"
+prioridad = "media"
+archivo = "diario.py"
+xp = 120
+minutos = 15
+conceptos = ["tmp_path", "fixtures", "archivos en pruebas"]
+descripcion = """
+`Diario` guarda las anotaciones de cada día en un archivo. Las pruebas no pueden escribir en archivos
+de verdad: `tmp_path` da una carpeta nueva en cada prueba, y una fixture te ahorra repetir el `Diario(...)`.
+"""
+criterios = [
+  "Usa tmp_path; si quieres, una @pytest.fixture que dé el diario listo",
+  "Pasan con diario.py tal como está",
+  "Pillan las cinco versiones rotas",
+]
+pista_inicial = "Prueba también lo raro: leer antes de escribir nada, una anotación con saltos de línea, y leer(dia) con dos días distintos."

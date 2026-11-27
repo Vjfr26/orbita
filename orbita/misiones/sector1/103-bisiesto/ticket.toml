@@ -1,0 +1,19 @@
+id = "ORB-103"
+sector = 1
+orden = 3
+titulo = "El calendario de turnos se salta el 29 de febrero"
+tipo = "bug"
+prioridad = "media"
+archivo = "calendario.py"
+xp = 40
+minutos = 5
+conceptos = ["operadores", "if", "módulo %"]
+descripcion = """
+El calendario cree que todos los años divisibles entre 4 son bisiestos, y en 2100
+dejaría a la tripulación sin turno un día. Arregla `es_bisiesto(anio)`.
+"""
+criterios = [
+  "Divisible entre 4: bisiesto",
+  "Salvo si es divisible entre 100: no lo es",
+  "Salvo si además es divisible entre 400: sí lo es",
+]

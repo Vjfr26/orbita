@@ -1,0 +1,22 @@
+id = "ORB-205"
+sector = 2
+orden = 5
+titulo = "El mapa del hangar devuelve puntos en vez de posiciones"
+tipo = "bug"
+prioridad = "alta"
+archivo = "hangar.py"
+xp = 80
+minutos = 12
+conceptos = ["listas anidadas", "enumerate", "coordenadas"]
+descripcion = """
+El mapa del hangar llega como una lista de filas: `#` es ocupado y `.` es libre.
+`huecos_libres(mapa)` tiene que dar la posición `(fila, columna)` de cada hueco,
+pero devuelve cosas como `("#.", ".")`.
+"""
+criterios = [
+  "Devuelve tuplas (fila, columna) que empiezan a contar en 0",
+  "En orden de lectura: fila a fila, de izquierda a derecha",
+  "Las filas pueden tener longitudes distintas",
+  "Un mapa vacío no tiene huecos",
+]
+pista_inicial = "enumerate() te da a la vez la posición y el valor."

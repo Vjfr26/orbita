@@ -1,0 +1,6 @@
+numero = 4
+nombre = "Diccionarios y JSON"
+descripcion = """
+El almacén y las comunicaciones: inventarios, directorios y partes en JSON que llegan de otras naves.
+Claves que faltan, datos anidados y formatos que no siempre vienen bien.
+"""

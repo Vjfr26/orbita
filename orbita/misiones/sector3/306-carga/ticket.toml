@@ -1,0 +1,21 @@
+id = "ORB-306"
+sector = 3
+orden = 6
+titulo = "Las cajas dentro de cajas rompen la báscula"
+tipo = "bug"
+prioridad = "media"
+archivo = "bascula.py"
+xp = 100
+minutos = 12
+conceptos = ["recursión", "isinstance", "listas anidadas"]
+descripcion = """
+La báscula del muelle de carga recibe la carga como una lista de pesos. Pero una caja puede llevar
+cajas dentro, y esas otras cajas, y `peso_total` revienta con TypeError en cuanto ve una lista
+dentro de otra.
+"""
+criterios = [
+  "Suma todos los pesos, estén a la profundidad que estén",
+  "Una caja vacía pesa 0",
+  "Si le pasas un peso suelto, devuelve ese peso",
+]
+pista_inicial = "Una función puede llamarse a sí misma: el peso de una caja es la suma del peso de lo que lleva dentro."

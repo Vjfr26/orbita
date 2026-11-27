@@ -1,0 +1,22 @@
+id = "ORB-204"
+sector = 2
+orden = 4
+titulo = "Ranking de consumo para el panel de energía"
+tipo = "tarea"
+prioridad = "media"
+archivo = "energia.py"
+xp = 70
+minutos = 10
+conceptos = ["sorted", "key", "tuplas"]
+descripcion = """
+Energía quiere ver qué módulos gastan más. `ranking_consumo(modulos)` recibe tuplas
+`(nombre, kwh)` y tiene que devolver solo los nombres, del que más gasta al que menos.
+Si dos gastan lo mismo, van por orden alfabético.
+"""
+criterios = [
+  "Devuelve los nombres, de más a menos kWh",
+  "Si empatan, por orden alfabético",
+  "No cambia la lista que recibe",
+  "Sin módulos, devuelve []",
+]
+pista_inicial = "sorted() acepta key=: una función que dice por qué ordenar. Puede devolver una tupla."

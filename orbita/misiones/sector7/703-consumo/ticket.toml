@@ -1,0 +1,20 @@
+id = "ORB-703"
+sector = 7
+orden = 3
+titulo = "El consumo del rover sale con milésimas raras"
+tipo = "pruebas"
+prioridad = "media"
+archivo = "consumo.py"
+xp = 110
+minutos = 12
+conceptos = ["pytest.approx", "float", "pytest.raises"]
+descripcion = """
+`consumo_por_100km` calcula cuánta energía gasta el rover lunar. Con decimales, `==` falla por una
+milésima aunque el código esté bien: 0.1 + 0.2 no es 0.3. Compara los resultados con `pytest.approx`.
+"""
+criterios = [
+  "Los resultados con decimales se comparan con pytest.approx",
+  "Pasan con consumo.py tal como está",
+  "Pillan las cinco versiones rotas",
+]
+pista_inicial = "Usa tramos de distinta longitud: un viaje de (100 km, 20 kWh) y (300 km, 30 kWh) no consume la media de 20 y 10."

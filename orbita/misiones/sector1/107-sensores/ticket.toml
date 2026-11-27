@@ -1,0 +1,19 @@
+id = "ORB-107"
+sector = 1
+orden = 7
+titulo = "El panel de temperatura se cae cuando un sensor falla"
+tipo = "bug"
+prioridad = "alta"
+archivo = "sensores.py"
+xp = 60
+minutos = 8
+conceptos = ["None", "listas", "min/max"]
+descripcion = """
+Cuando un sensor no responde, su lectura llega como None y `resumen(lecturas)` revienta.
+El panel tiene que seguir funcionando con los sensores que sí responden.
+"""
+criterios = [
+  "Devuelve {\"min\": …, \"max\": …, \"media\": …} con la media redondeada a 1 decimal",
+  "Ignora las lecturas None",
+  "Si no hay ninguna lectura válida, devuelve None",
+]

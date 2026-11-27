@@ -1,0 +1,21 @@
+id = "ORB-403"
+sector = 4
+orden = 3
+titulo = "El resumen diario solo cuenta el último evento"
+tipo = "bug"
+prioridad = "media"
+archivo = "resumen.py"
+xp = 80
+minutos = 10
+conceptos = ["diccionarios anidados", "contar", "validar"]
+descripcion = """
+Cada sistema manda eventos con `fecha` y `estado` («ok», «aviso» o «fallo»). `estados_por_dia(eventos)`
+tiene que contar cuántos hubo de cada estado cada día, pero solo se queda con el último.
+Los gráficos esperan los tres estados en todos los días, aunque alguno sea 0.
+"""
+criterios = [
+  "Un diccionario por fecha, con cuántos «ok», «aviso» y «fallo» hubo",
+  "Los tres estados siempre están, aunque valgan 0",
+  "Un estado que no es ninguno de los tres: ValueError «Estado desconocido: …»",
+]
+pista_inicial = "Cuando aparezca una fecha nueva, créale su contador con los tres estados a 0. Luego solo hay que sumar."

@@ -1,0 +1,6 @@
+numero = 10
+nombre = "Proyecto final"
+descripcion = """
+Un programa entero, de cero a la terminal: la bodega de carga de la estación. Cada ticket sigue
+el código del anterior, como en un trabajo de verdad, y el último es probarlo todo.
+"""

@@ -1,0 +1,21 @@
+id = "ORB-408"
+sector = 4
+orden = 8
+titulo = "Nadie ha probado el carrito de la tienda de a bordo"
+tipo = "pruebas"
+prioridad = "alta"
+archivo = "carrito.py"
+xp = 130
+minutos = 16
+conceptos = ["pytest", "diccionarios", "efectos secundarios"]
+descripcion = """
+La tienda de a bordo guarda el carrito como un diccionario producto → cantidad. carrito.py tiene
+dos funciones: `agregar(carrito, producto, cantidad)` y `total(carrito, precios)`. Escribe las pruebas
+en `test_carrito.py`: tienen que pasar con el código bueno y pillar las cinco versiones rotas.
+"""
+criterios = [
+  "Tus pruebas pasan con carrito.py tal como está",
+  "Pillan las cinco versiones rotas que tiene preparadas Órbita",
+  "Prueba también lo que no tiene que pasar: que cambie el carrito original, por ejemplo",
+]
+pista_inicial = "Una función puede estar mal sin devolver nada raro: comprueba también qué le pasa al carrito que le das."

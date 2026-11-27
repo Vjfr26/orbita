@@ -1,0 +1,19 @@
+id = "ORB-902"
+sector = 9
+orden = 2
+titulo = "El informe de averías comunes cuelga la consola"
+tipo = "rendimiento"
+prioridad = "media"
+archivo = "averias.py"
+xp = 100
+minutos = 10
+conceptos = ["collections.Counter", "list.count", "sort con key"]
+descripcion = """
+`mas_comunes` saca las n averías más repetidas del año. Por cada avería distinta vuelve a contar la lista
+entera con `count`: con 300 000 partes y 30 000 tipos de avería, eso es muchísimo contar.
+"""
+criterios = [
+  "Las n más repetidas, de más a menos; los empates, por orden alfabético",
+  "300 000 partes en menos de un segundo",
+]
+pista_inicial = "Counter(lista) cuenta todo de una pasada. Luego ordena por (-veces, nombre)."

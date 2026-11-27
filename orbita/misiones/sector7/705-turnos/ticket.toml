@@ -1,0 +1,20 @@
+id = "ORB-705"
+sector = 7
+orden = 5
+titulo = "El turno de noche empieza cuando le apetece"
+tipo = "pruebas"
+prioridad = "alta"
+archivo = "turnos.py"
+xp = 130
+minutos = 15
+conceptos = ["monkeypatch", "controlar el reloj", "casos límite"]
+descripcion = """
+turnos.py depende de la hora a la que se ejecuta, así que una prueba normal sólo comprueba la hora de ahora.
+Con `monkeypatch.setattr(turnos, "ahora", ...)` decides tú qué hora es en cada prueba.
+"""
+criterios = [
+  "Cada prueba fija la hora con monkeypatch",
+  "Pasan con turnos.py tal como está",
+  "Pillan las cinco versiones rotas",
+]
+pista_inicial = "Los relevos son a las 6, 14 y 22. Prueba la hora en punto, un minuto antes y pasada la medianoche."

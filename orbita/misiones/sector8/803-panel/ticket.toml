@@ -1,0 +1,20 @@
+id = "ORB-803"
+sector = 8
+orden = 3
+titulo = "Todos los botones encienden la última luz"
+tipo = "bug"
+prioridad = "media"
+archivo = "panel.py"
+xp = 100
+minutos = 10
+conceptos = ["closures", "lambda", "functools.partial"]
+descripcion = """
+`crear_botones` hace un botón por cada luz del pasillo. Pulses el que pulses, se enciende la última.
+Las funciones se crean bien, una por luz… pero todas miran la misma variable.
+"""
+criterios = [
+  "Cada botón enciende su luz y devuelve su nombre",
+  "Pulsar un botón no enciende las demás",
+  "Funciona igual con una sola luz o con cien",
+]
+pista_inicial = "La lambda lee `nombre` cuando se llama, no cuando se crea. lambda nombre=nombre: … lo fija en ese momento."

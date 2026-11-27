@@ -1,0 +1,21 @@
+id = "ORB-106"
+sector = 1
+orden = 6
+titulo = "Qué se dice más en el canal de la tripulación"
+tipo = "tarea"
+prioridad = "baja"
+archivo = "textos.py"
+xp = 70
+minutos = 10
+conceptos = ["diccionarios", "sorted", "tuplas"]
+descripcion = """
+Para el informe semanal hace falta saber las palabras más repetidas en el canal.
+Implementa `palabras_frecuentes(texto, n=3)`.
+"""
+criterios = [
+  "Devuelve una lista de tuplas (palabra, veces), de más a menos veces",
+  "No distingue mayúsculas: «Hola» y «hola» son la misma palabra",
+  "Ignora la puntuación (¡!¿?.,;:) pero conserva las tildes",
+  "Si empatan, van en orden alfabético",
+  "Devuelve como mucho n palabras",
+]

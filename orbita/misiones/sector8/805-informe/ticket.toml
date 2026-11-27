@@ -1,0 +1,20 @@
+id = "ORB-805"
+sector = 8
+orden = 5
+titulo = "El informe dice que no hay lecturas cuando sí las hay"
+tipo = "bug"
+prioridad = "media"
+archivo = "informe.py"
+xp = 110
+minutos = 12
+conceptos = ["generadores", "iteradores que se gastan", "list()"]
+descripcion = """
+`resumen` da TypeError o «max() arg is an empty sequence» con lecturas perfectamente normales.
+`lecturas_validas` es un generador: cada valor sale una sola vez, y aquí se le piden tres vueltas.
+"""
+criterios = [
+  "resumen da «mín 19.5 · máx 21.0 · media 20.3» con esas lecturas",
+  "Sin lecturas válidas, «sin lecturas»",
+  "Funciona con una lista, con un archivo abierto o con cualquier iterable de líneas",
+]
+pista_inicial = "any() ya se come el primer valor. Guarda los valores una vez en una lista y trabaja con ella."

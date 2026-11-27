@@ -1,0 +1,23 @@
+id = "ORB-207"
+sector = 2
+orden = 7
+titulo = "El planificador de oxígeno se queda colgado"
+tipo = "bug"
+prioridad = "crítica"
+archivo = "oxigeno.py"
+xp = 90
+minutos = 12
+conceptos = ["while", "condición de salida", "bucles infinitos"]
+descripcion = """
+`dias_de_oxigeno(reserva, consumo, cada, recarga)` simula día a día: cada día se gastan `consumo`
+litros y, cada `cada` días, llega una nave con `recarga` litros más. Cuando la recarga compensa
+el consumo, el bucle no termina nunca y el panel se congela. La estación planifica como mucho un año:
+si el oxígeno dura más, la respuesta es 365.
+"""
+criterios = [
+  "Cuenta los días completos que se puede respirar",
+  "Nunca pasa de 365",
+  "Sin naves (cada = 0) no hay recargas",
+  "Si no llega ni para un día, devuelve 0",
+]
+pista_inicial = "Un while necesita una condición que en algún momento sea falsa. ¿Cuál falta aquí?"

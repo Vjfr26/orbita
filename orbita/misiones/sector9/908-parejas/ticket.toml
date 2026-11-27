@@ -1,0 +1,20 @@
+id = "ORB-908"
+sector = 9
+orden = 8
+titulo = "Dos versiones rotas dan bien el resultado"
+tipo = "pruebas"
+prioridad = "alta"
+archivo = "parejas.py"
+xp = 180
+minutos = 18
+conceptos = ["pruebas de rendimiento", "datos grandes", "time.perf_counter"]
+descripcion = """
+`parejas_que_suman` busca pares de cajas que llenen justo un contenedor. De las cinco versiones rotas,
+dos dan el resultado correcto pero tardan minutos con un manifiesto de verdad. Pruébalo también con muchos datos.
+"""
+criterios = [
+  "Comprueban el resultado, con repetidos y con el número que se empareja consigo mismo",
+  "Una prueba con 200 000 pesos que mida el tiempo",
+  "Pillan las cinco versiones rotas",
+]
+pista_inicial = "Cronometra con time.perf_counter() antes y después, y exige menos de 1 s. Ojo: [5, 5, 5] con objetivo 10 son 3 parejas."

@@ -1,0 +1,20 @@
+id = "ORB-605"
+sector = 6
+orden = 5
+titulo = "Los sensores nuevos revientan nada más llegar"
+tipo = "bug"
+prioridad = "alta"
+archivo = "sensores.py"
+xp = 100
+minutos = 12
+conceptos = ["herencia", "super()", "sobrescribir métodos"]
+descripcion = """
+`SensorPresion` y `SensorRadiacion` heredan de `Sensor`, pero el de presión da AttributeError en cuanto
+registra algo y el de radiación divide entre cero si se le pregunta antes de tener lecturas.
+"""
+criterios = [
+  "SensorPresion funciona como cualquier Sensor, con rango de 95 a 105 kPa",
+  "Su describir() añade la unidad: «Cabina: 101.3 kPa»; sin lecturas, «Cabina: —»",
+  "La radiación sin lecturas no está en alarma; con lecturas, mira la media de las tres últimas",
+]
+pista_inicial = "Si una subclase escribe su propio __init__, el de Sensor no se ejecuta solo: super().__init__(...)."

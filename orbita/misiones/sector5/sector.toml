@@ -1,0 +1,6 @@
+numero = 5
+nombre = "Archivos y texto"
+descripcion = """
+El archivo de la estación: registros, el CSV de la despensa y textos que llegan escritos de cualquier manera.
+Abrir, leer, escribir sin dejar nada a medias y entender las codificaciones.
+"""

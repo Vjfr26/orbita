@@ -1,0 +1,20 @@
+id = "ORB-1008"
+sector = 10
+orden = 8
+titulo = "La bodega entera, a prueba"
+tipo = "pruebas"
+prioridad = "alta"
+archivo = "bodega.py"
+xp = 220
+minutos = 25
+conceptos = ["suite completa", "tmp_path", "capsys", "regresión"]
+descripcion = """
+Antes de llevarla al carguero, la bodega necesita su batería de pruebas. bodega.py es el programa terminado:
+escribe test_bodega.py y pilla las seis versiones rotas, cada una de una parte distinta.
+"""
+criterios = [
+  "Cubren cargar, descargar, por_destino, importar, informe y la terminal",
+  "Pasan con bodega.py tal como está",
+  "Pillan las seis versiones rotas",
+]
+pista_inicial = "Las versiones rotas suelen fallar en los bordes: la bodega justo llena, la coma decimal, el redondeo."

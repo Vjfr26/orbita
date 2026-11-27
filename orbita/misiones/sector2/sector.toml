@@ -1,0 +1,6 @@
+numero = 2
+nombre = "Bucles y listas"
+descripcion = """
+El anillo de mantenimiento: lecturas de sensores, turnos de guardia, mapas del hangar.
+Aquí se recorre mucha lista: índices, rangos, ordenar y no salirse de los bordes.
+"""

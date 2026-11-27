@@ -1,0 +1,6 @@
+numero = 8
+nombre = "Depuración"
+descripcion = """
+Fallos que no están donde parece: listas que se comparten sin querer, iteradores gastados,
+excepciones que se tragan el error y céntimos que se pierden. Toca leer la traza y desconfiar.
+"""

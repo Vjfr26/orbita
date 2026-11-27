@@ -1,0 +1,20 @@
+id = "ORB-907"
+sector = 9
+orden = 7
+titulo = "Clasificar las lecturas por tramos tarda minutos"
+tipo = "rendimiento"
+prioridad = "media"
+archivo = "tramos.py"
+xp = 130
+minutos = 15
+conceptos = ["bisect", "búsqueda binaria", "listas ordenadas"]
+descripcion = """
+`tramo` dice en qué tramo cae un valor recorriendo los cortes uno a uno. Con 5 000 cortes y 100 000
+lecturas son cientos de millones de comparaciones. Los cortes ya vienen ordenados: no hace falta mirarlos todos.
+"""
+criterios = [
+  "El mismo resultado: un valor igual a un corte va al tramo de arriba",
+  "contar_por_tramo devuelve cuántos valores caen en cada tramo (len(cortes) + 1 números)",
+  "100 000 valores con 5 000 cortes en menos de un segundo",
+]
+pista_inicial = "bisect.bisect_right(cortes, valor) da justo el índice del tramo."

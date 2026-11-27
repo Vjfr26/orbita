@@ -1,0 +1,21 @@
+id = "ORB-508"
+sector = 5
+orden = 8
+titulo = "Nadie ha probado el lector de ajustes"
+tipo = "pruebas"
+prioridad = "alta"
+archivo = "ajustes.py"
+xp = 140
+minutos = 18
+conceptos = ["pytest", "texto", "mensajes de error"]
+descripcion = """
+Los equipos guardan sus ajustes en archivos de texto con líneas `clave = valor`. `leer_ajustes(texto)`
+los convierte en un diccionario; las reglas están en ajustes.py. Escribe las pruebas en
+`test_ajustes.py`: tienen que pasar con el código bueno y pillar las cinco versiones rotas.
+"""
+criterios = [
+  "Tus pruebas pasan con ajustes.py tal como está",
+  "Pillan las cinco versiones rotas que tiene preparadas Órbita",
+  "Comprueba también lo que dice el mensaje de error, no solo que lo haya",
+]
+pista_inicial = "Lee ajustes.py línea a línea: cada línea que hace algo es una regla que se puede romper."

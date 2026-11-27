@@ -1,0 +1,6 @@
+numero = 1
+nombre = "Arranque"
+descripcion = """
+Los sistemas básicos de la estación: textos, números, condiciones y bucles.
+Tickets cortos para coger ritmo antes de los sectores serios.
+"""

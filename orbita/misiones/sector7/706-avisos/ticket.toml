@@ -1,0 +1,20 @@
+id = "ORB-706"
+sector = 7
+orden = 6
+titulo = "Los avisos a la tripulación nunca se han probado"
+tipo = "pruebas"
+prioridad = "alta"
+archivo = "avisos.py"
+xp = 140
+minutos = 16
+conceptos = ["dobles de prueba", "objetos falsos", "unittest.mock"]
+descripcion = """
+`avisar` manda mensajes por la radio de la estación, y en una prueba no se puede usar la radio de verdad.
+Pásale un mensajero falso que apunte lo que recibe y que falle cuando tú quieras. Ya hay uno empezado.
+"""
+criterios = [
+  "Las pruebas usan un mensajero falso (el tuyo o un Mock)",
+  "Pasan con avisos.py tal como está",
+  "Pillan las cinco versiones rotas",
+]
+pista_inicial = "Haz que el falso falle con un nombre concreto y mira si los demás reciben el aviso igual."

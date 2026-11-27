@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Órbita
+Comment=Aprender y practicar Python arreglando los tickets de una estación espacial
+Exec=orbita
+Icon=orbita
+Terminal=false
+Categories=Education;ComputerScience;
+StartupWMClass=orbita

@@ -1,0 +1,20 @@
+id = "ORB-608"
+sector = 6
+orden = 8
+titulo = "Nadie ha probado las cuentas de créditos"
+tipo = "pruebas"
+prioridad = "alta"
+archivo = "creditos.py"
+xp = 150
+minutos = 18
+conceptos = ["probar clases", "pytest.raises", "estado"]
+descripcion = """
+La tripulación cobra en créditos y la clase `Cuenta` de creditos.py mueve el dinero de todos.
+Escribe las pruebas en `test_creditos.py`: tienen que pasar con el código bueno y pillar las cinco versiones rotas.
+"""
+criterios = [
+  "Tus pruebas pasan con creditos.py tal como está",
+  "Pillan las cinco versiones rotas",
+  "Miran el saldo, los movimientos y los errores (ValueError y SaldoInsuficiente)",
+]
+pista_inicial = "Prueba cada método en el caso normal y justo en el borde: retirar todo el saldo, ingresar 0, transferir sin fondos."

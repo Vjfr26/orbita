@@ -1,0 +1,21 @@
+id = "ORB-1001"
+sector = 10
+orden = 1
+titulo = "La bodega de carga, desde cero"
+tipo = "tarea"
+prioridad = "alta"
+archivo = "bodega.py"
+xp = 120
+minutos = 15
+conceptos = ["dataclass", "excepciones propias", "__post_init__"]
+descripcion = """
+Empieza el sistema de la bodega. Ya hay un esqueleto en bodega.py: faltan `cargar` y `peso_total`,
+y que un `Paquete` no se pueda crear con un peso imposible.
+"""
+criterios = [
+  "cargar mete el paquete; peso_total suma lo que hay",
+  "Si no cabe, BodegaLlena y la bodega no cambia",
+  "Un código que ya está dentro: PaqueteDuplicado",
+  "Un Paquete con peso 0 o negativo lanza ValueError",
+]
+pista_inicial = "Un dataclass ejecuta __post_init__ justo después de crear el objeto: ahí se valida el peso."

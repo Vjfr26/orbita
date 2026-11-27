@@ -1,0 +1,19 @@
+id = "ORB-901"
+sector = 9
+orden = 1
+titulo = "Revisar los accesos del día tarda una eternidad"
+tipo = "rendimiento"
+prioridad = "alta"
+archivo = "accesos.py"
+xp = 90
+minutos = 10
+conceptos = ["set", "in en una lista", "O(n²)"]
+descripcion = """
+`duplicados` busca las tarjetas que se han usado más de una vez. Con cien accesos va bien; con los
+200 000 de un día no termina. Cada `in` sobre una lista la recorre entera.
+"""
+criterios = [
+  "El mismo resultado: los repetidos, en el orden en que se repiten por primera vez",
+  "200 000 accesos en menos de un segundo",
+]
+pista_inicial = "Buscar en un set no depende de su tamaño. Usa sets para lo visto y lo repetido, y una lista sólo para el orden."

@@ -1,0 +1,21 @@
+id = "ORB-305"
+sector = 3
+orden = 5
+titulo = "Las alertas de un turno aparecen en el siguiente"
+tipo = "bug"
+prioridad = "crítica"
+archivo = "alertas.py"
+xp = 80
+minutos = 10
+conceptos = ["argumentos por defecto", "listas mutables", "None"]
+descripcion = """
+Cada turno llama a `registrar_alerta(mensaje)` para empezar su propia lista de alertas,
+pero el turno de noche ve las del turno de día. Nadie se las pasa de uno a otro:
+el fallo está en la propia función.
+"""
+criterios = [
+  "Sin lista: empieza una lista nueva cada vez",
+  "Con lista: añade a esa misma lista y la devuelve",
+  "Un turno nunca ve las alertas de otro",
+]
+pista_inicial = "El valor por defecto de un argumento se crea una sola vez, cuando Python lee el def."

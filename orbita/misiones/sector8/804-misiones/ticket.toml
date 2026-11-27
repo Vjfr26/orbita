@@ -1,0 +1,20 @@
+id = "ORB-804"
+sector = 8
+orden = 4
+titulo = "Cada misión nueva lleva la tripulación de la anterior"
+tipo = "bug"
+prioridad = "alta"
+archivo = "misiones.py"
+xp = 100
+minutos = 12
+conceptos = ["copia superficial", "copy.deepcopy", "alias"]
+descripcion = """
+La tercera misión del día salió con nueve tripulantes y 30 litros de agua extra que nadie pidió.
+`nueva_mision` parte de una copia de `PLANTILLA`… o eso cree.
+"""
+criterios = [
+  "PLANTILLA no cambia nunca",
+  "Cada misión tiene su propia tripulación y su propio material",
+  "Cambiar después la lista que se pasó no cambia la misión",
+]
+pista_inicial = "dict.copy() copia el diccionario, pero las listas y diccionarios de dentro siguen siendo los mismos objetos."

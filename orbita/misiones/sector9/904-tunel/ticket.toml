@@ -1,0 +1,20 @@
+id = "ORB-904"
+sector = 9
+orden = 4
+titulo = "Calcular las rutas del túnel no termina nunca"
+tipo = "rendimiento"
+prioridad = "media"
+archivo = "tunel.py"
+xp = 110
+minutos = 12
+conceptos = ["recursión exponencial", "functools.cache", "de recursión a bucle"]
+descripcion = """
+El robot de limpieza avanza 1, 2 o 3 tramos del túnel de servicio de cada vez. `rutas(n)` cuenta de
+cuántas formas puede recorrer n tramos. Con 30 tramos ya tarda; con 60 no acabaría ni en un año.
+"""
+criterios = [
+  "rutas(0) es 1 y rutas(10) es 274",
+  "rutas(60) en menos de un segundo",
+  "rutas(5000) también: ahí la recursión, aunque tenga caché, se queda sin pila",
+]
+pista_inicial = "Con @cache cada rutas(k) se calcula una vez. Para 5000, guarda sólo los tres últimos valores en un bucle."

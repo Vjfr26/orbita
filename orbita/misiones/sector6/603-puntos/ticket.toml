@@ -1,0 +1,21 @@
+id = "ORB-603"
+sector = 6
+orden = 3
+titulo = "Dos puntos iguales no son el mismo punto"
+tipo = "bug"
+prioridad = "media"
+archivo = "mapa.py"
+xp = 90
+minutos = 10
+conceptos = ["__eq__", "__hash__", "__repr__", "dataclass(frozen=True)"]
+descripcion = """
+`visitados(ruta)` tendría que quitar los puntos repetidos de la ruta de un dron, pero no quita ninguno:
+`Punto(1, 2) == Punto(1, 2)` da False. Y cuando una prueba falla sólo se lee `<mapa.Punto object at 0x7f…>`.
+"""
+criterios = [
+  "Dos puntos con las mismas coordenadas son iguales",
+  "Sirven en un set y como clave de un diccionario",
+  "repr(Punto(1, 2)) es Punto(x=1, y=2)",
+  "Un punto no se puede cambiar una vez creado: asignar p.x lanza AttributeError",
+]
+pista_inicial = "from dataclasses import dataclass y @dataclass(frozen=True) hacen las cuatro cosas."

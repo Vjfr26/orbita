@@ -1,0 +1,23 @@
+id = "ORB-302"
+sector = 3
+orden = 2
+titulo = "El panel enseña «2 min 125 s»"
+tipo = "bug"
+prioridad = "media"
+archivo = "tiempo.py"
+xp = 70
+minutos = 10
+conceptos = ["divmod", "f-strings", "ValueError"]
+descripcion = """
+`duracion(segundos)` pone en palabras cuánto dura cada tarea del panel, y se lía con los segundos.
+Menos de un minuto se escribe «45 s»; menos de una hora, «2 min 05 s»; a partir de una hora,
+«1 h 02 min» (ahí los segundos ya no importan).
+"""
+criterios = [
+  "Menos de un minuto: «45 s»",
+  "Menos de una hora: «2 min 05 s» (los segundos siempre con dos cifras)",
+  "Una hora o más: «1 h 02 min» (los minutos con dos cifras, sin segundos)",
+  "Los decimales se ignoran: 59.9 es «59 s»",
+  "Una duración negativa lanza ValueError",
+]
+pista_inicial = "divmod(125, 60) da (2, 5): los minutos y lo que sobra."

@@ -1,0 +1,6 @@
+numero = 6
+nombre = "Clases"
+descripcion = """
+Los sistemas de la estación ya no son funciones sueltas: tanques, esclusas, sensores y colas de trabajo.
+Objetos con su estado, igualdad, propiedades, herencia y with.
+"""

@@ -1,0 +1,22 @@
+id = "ORB-405"
+sector = 4
+orden = 5
+titulo = "¿Qué ha cambiado en la configuración?"
+tipo = "tarea"
+prioridad = "media"
+archivo = "cambios.py"
+xp = 90
+minutos = 12
+conceptos = ["claves", "conjuntos", "comprensiones"]
+descripcion = """
+Antes de aplicar una configuración nueva en el soporte vital, el panel enseña qué cambia.
+`diferencias(antes, despues)` tiene que devolver las claves nuevas, las que se quitan y las que
+cambian de valor (con el valor de antes y el de después).
+"""
+criterios = [
+  "«nuevas»: claves que solo están en después, en orden alfabético",
+  "«quitadas»: claves que solo estaban antes, en orden alfabético",
+  "«cambiadas»: clave → (antes, después), solo si el valor es distinto",
+  "No cambia los diccionarios que recibe",
+]
+pista_inicial = "antes.keys() - despues.keys() funciona como una resta de conjuntos."

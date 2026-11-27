@@ -1,0 +1,22 @@
+id = "ORB-502"
+sector = 5
+orden = 2
+titulo = "Los nombres llegan escritos de cualquier manera"
+tipo = "tarea"
+prioridad = "baja"
+archivo = "nombres.py"
+xp = 80
+minutos = 10
+conceptos = ["métodos de str", "split y join", "casos especiales"]
+descripcion = """
+Las fichas de la tripulación nueva llegan con los nombres como cada uno los escribió:
+`  maría   DA silva `, `JOÃO DOS SANTOS`… `normalizar(nombre)` tiene que dejarlos como en un documento
+oficial. `str.title()` casi sirve, pero pone «Da Silva» y deja los espacios.
+"""
+criterios = [
+  "Cada palabra con la primera letra en mayúscula y el resto en minúscula",
+  "de, da, do, das, dos, del, la, las, los, y, e van en minúscula, salvo si son la primera palabra",
+  "Sin espacios al principio ni al final, y uno solo entre palabras",
+  "En los nombres con guion, cada parte en mayúscula: Ana-Sofía",
+]
+pista_inicial = "split() sin argumentos ya se come todos los espacios de más."

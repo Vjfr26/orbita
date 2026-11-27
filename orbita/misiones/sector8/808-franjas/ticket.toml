@@ -1,0 +1,20 @@
+id = "ORB-808"
+sector = 8
+orden = 8
+titulo = "Los fallos de las franjas vuelven una y otra vez"
+tipo = "pruebas"
+prioridad = "alta"
+archivo = "franjas.py"
+xp = 170
+minutos = 18
+conceptos = ["pruebas de regresión", "casos raros", "no mutar la entrada"]
+descripcion = """
+`fusionar_franjas` junta las franjas de mantenimiento que se pisan. Cada vez que alguien arregla un
+fallo vuelve otro de los de antes. Escribe las pruebas de regresión: cinco fallos que ya han salido.
+"""
+criterios = [
+  "Una prueba por cada caso raro: desordenadas, que sólo se tocan, una dentro de otra, al revés",
+  "Comprueban que la lista que se pasa no cambia",
+  "Pillan las cinco versiones rotas",
+]
+pista_inicial = "(1, 3) y (3, 5) se tocan y se juntan en (1, 5). (1, 10) y (2, 4) quedan en (1, 10)."

@@ -1,0 +1,20 @@
+id = "ORB-801"
+sector = 8
+orden = 1
+titulo = "Aparcar una nave llena toda la columna"
+tipo = "bug"
+prioridad = "alta"
+archivo = "hangar.py"
+xp = 90
+minutos = 10
+conceptos = ["listas de listas", "referencias", "is"]
+descripcion = """
+En el plano del hangar, aparcar la nave A en la fila 0, columna 1 la pone también en todas las filas.
+Nadie toca las otras filas, pero todas cambian. Además se puede aparcar encima de otra nave.
+"""
+criterios = [
+  "Aparcar sólo cambia esa casilla",
+  "Aparcar en una casilla ocupada lanza ValueError y no toca el plano",
+  "dibujar() sigue igual: una línea por fila",
+]
+pista_inicial = "Prueba plano[0] is plano[1]. [fila] * n repite la misma lista n veces, no n copias."

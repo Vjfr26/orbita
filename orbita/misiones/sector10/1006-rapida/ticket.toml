@@ -1,0 +1,20 @@
+id = "ORB-1006"
+sector = 10
+orden = 6
+titulo = "Con 100 000 paquetes la bodega se arrastra"
+tipo = "rendimiento"
+prioridad = "alta"
+archivo = "bodega.py"
+xp = 150
+minutos = 15
+conceptos = ["diccionario como índice", "contadores al día", "propiedades"]
+descripcion = """
+La bodega del carguero grande tiene cien mil paquetes y cargarla tarda horas: cada `cargar` recorre
+la lista entera para buscar duplicados y otra vez para sumar el peso. Todo lo demás tiene que seguir igual.
+"""
+criterios = [
+  "Cargar 100 000 paquetes y buscar 10 000 en menos de un segundo",
+  "descargar y peso_total sin recorrer todos los paquetes",
+  "Todo lo de antes funciona igual, también el orden al guardar",
+]
+pista_inicial = "Un diccionario código → paquete guarda el orden de carga. Lleva el peso total en un atributo y actualízalo al cargar y al descargar."

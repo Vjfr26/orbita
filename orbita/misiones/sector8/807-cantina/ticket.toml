@@ -1,0 +1,20 @@
+id = "ORB-807"
+sector = 8
+orden = 7
+titulo = "La caja de la cantina no cuadra por un céntimo"
+tipo = "bug"
+prioridad = "alta"
+archivo = "cantina.py"
+xp = 120
+minutos = 15
+conceptos = ["Decimal", "redondeo", "dinero sin float"]
+descripcion = """
+La caja registra los precios como texto (`"2.35"`) y al cerrar el día faltan o sobran céntimos.
+Y al repartir una cuenta de 10 € entre tres, entre todos pagan 9,99 €.
+"""
+criterios = [
+  "total_ticket devuelve un Decimal al céntimo; un medio céntimo redondea hacia arriba",
+  "El descuento es un porcentaje que se aplica al total",
+  "repartir da partes que suman justo el total; los céntimos que sobran, a los primeros",
+]
+pista_inicial = "from decimal import Decimal, ROUND_HALF_UP. Decimal(\"2.35\") es exacto; total.quantize(Decimal(\"0.01\"), rounding=ROUND_HALF_UP)."

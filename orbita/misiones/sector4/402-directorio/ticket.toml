@@ -1,0 +1,21 @@
+id = "ORB-402"
+sector = 4
+orden = 2
+titulo = "El directorio por módulos solo enseña a una persona"
+tipo = "bug"
+prioridad = "media"
+archivo = "directorio.py"
+xp = 70
+minutos = 10
+conceptos = ["agrupar", "setdefault", "listas dentro de diccionarios"]
+descripcion = """
+`por_modulo(tripulantes)` agrupa a la tripulación por el módulo en el que trabaja. Cada persona
+es un diccionario con `nombre` y `modulo`. En el laboratorio trabajan cuatro y el directorio solo
+enseña a la última que se apuntó.
+"""
+criterios = [
+  "Cada módulo tiene la lista de todas sus personas",
+  "Los nombres de cada módulo, en orden alfabético",
+  "Quien no tiene módulo (o lo tiene vacío) va en «sin asignar»",
+]
+pista_inicial = "setdefault(clave, []) te da la lista de ese módulo, creándola si no existe."

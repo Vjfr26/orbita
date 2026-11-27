@@ -1,0 +1,21 @@
+id = "ORB-607"
+sector = 6
+orden = 7
+titulo = "La esclusa se queda abierta si algo falla"
+tipo = "tarea"
+prioridad = "crítica"
+archivo = "esclusa.py"
+xp = 110
+minutos = 15
+conceptos = ["with", "__enter__", "__exit__", "excepciones"]
+descripcion = """
+`pasar_carga` abre la esclusa, mete las cajas y la cierra. Si una caja da error, la función sale
+a mitad y la esclusa queda abierta al vacío. Convierte `Esclusa` en algo que se usa con `with`.
+"""
+criterios = [
+  "`with esclusa:` abre al entrar y cierra al salir",
+  "Si algo falla dentro, se cierra igual y el error sigue su camino",
+  "pasar_carga usa el with",
+  "Abrir una esclusa que ya está abierta lanza RuntimeError",
+]
+pista_inicial = "__enter__ abre y devuelve self; __exit__ cierra y devuelve False para no tragarse el error."

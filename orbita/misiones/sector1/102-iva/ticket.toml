@@ -1,0 +1,21 @@
+id = "ORB-102"
+sector = 1
+orden = 2
+titulo = "La tienda de a bordo necesita calcular el IVA"
+tipo = "tarea"
+prioridad = "media"
+archivo = "iva.py"
+xp = 50
+minutos = 6
+conceptos = ["aritmética", "round", "excepciones"]
+descripcion = """
+La tienda de la estación factura en Portugal. Implementa `precio_con_iva(precio, iva=23)`,
+que devuelve el precio final redondeado a dos decimales.
+"""
+criterios = [
+  "precio_con_iva(100) devuelve 123.0",
+  "Acepta solo los tipos de Portugal: 6, 13 y 23. Con otro tipo lanza ValueError",
+  "Un precio negativo lanza ValueError",
+  "El resultado va redondeado a 2 decimales",
+]
+pista_inicial = "raise ValueError(\"…\") corta la función y avisa del error."

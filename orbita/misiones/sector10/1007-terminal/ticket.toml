@@ -1,0 +1,20 @@
+id = "ORB-1007"
+sector = 10
+orden = 7
+titulo = "Manejar la bodega desde la terminal"
+tipo = "tarea"
+prioridad = "alta"
+archivo = "bodega.py"
+xp = 160
+minutos = 20
+conceptos = ["argparse", "subórdenes", "stderr y códigos de salida"]
+descripcion = """
+El turno de noche lo hace todo por SSH. `bodega.py ARCHIVO ORDEN ...`, con las órdenes crear, cargar,
+descargar, informe e importar. Cada orden abre el archivo, hace su trabajo y lo guarda.
+"""
+criterios = [
+  "Las cinco órdenes funcionan como en las pruebas",
+  "Los errores van a stderr y devuelven 1; una orden mal escrita, 2",
+  "Si una orden falla, el archivo queda como estaba",
+]
+pista_inicial = "argparse con add_subparsers(dest='orden'). parse_args ya sale con código 2 si la orden está mal escrita."

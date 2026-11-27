@@ -1,0 +1,20 @@
+id = "ORB-702"
+sector = 7
+orden = 2
+titulo = "Una tabla de casos para la radiación"
+tipo = "pruebas"
+prioridad = "alta"
+archivo = "dosis.py"
+xp = 110
+minutos = 12
+conceptos = ["@pytest.mark.parametrize", "valores límite"]
+descripcion = """
+`clasificar_dosis` decide si un tripulante sigue trabajando fuera. Los fallos de verdad están en los bordes
+(1, 20 y 100 mSv) y escribir una función por caso aburre. Con `parametrize` cada caso es una línea de una tabla.
+"""
+criterios = [
+  "Una tabla con parametrize que cubra cada borde por los dos lados",
+  "Pasan con dosis.py tal como está",
+  "Pillan las cinco versiones rotas",
+]
+pista_inicial = "Para cada borde, prueba el valor justo y uno un poco por debajo: 0.99 y 1, 19.9 y 20…"

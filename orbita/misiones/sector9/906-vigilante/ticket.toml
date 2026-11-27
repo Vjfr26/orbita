@@ -1,0 +1,20 @@
+id = "ORB-906"
+sector = 9
+orden = 6
+titulo = "El vigilante se cuelga con el flujo en directo"
+tipo = "rendimiento"
+prioridad = "crítica"
+archivo = "vigilante.py"
+xp = 120
+minutos = 12
+conceptos = ["generadores", "itertools.islice", "evaluación perezosa"]
+descripcion = """
+Con el archivo de ayer, `primeras_alertas` funciona. Conectado a los sensores en directo, que no se
+acaban nunca, se queda leyendo para siempre y llena la memoria: primero lo guarda todo y luego corta.
+"""
+criterios = [
+  "Para en cuanto tiene las n primeras lecturas por encima del umbral",
+  "Si el flujo se acaba antes, devuelve las que haya",
+  "Con n = 0 devuelve [] sin leer nada",
+]
+pista_inicial = "Un generador (x for x in lecturas if x > umbral) no lee nada hasta que se le pide. itertools.islice corta a las n."

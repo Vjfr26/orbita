@@ -1,0 +1,20 @@
+id = "ORB-1004"
+sector = 10
+orden = 4
+titulo = "El manifiesto del puerto llega en CSV"
+tipo = "tarea"
+prioridad = "alta"
+archivo = "bodega.py"
+xp = 140
+minutos = 18
+conceptos = ["csv.DictReader", "utf-8-sig", "errores por línea"]
+descripcion = """
+El puerto de Lisboa manda el manifiesto de carga como CSV de Excel: separado por `;`, con coma decimal
+y con BOM. Hasta ahora se metía a mano. Una línea mala no puede tirar toda la importación.
+"""
+criterios = [
+  "importar_csv(ruta) carga cada línea válida del manifiesto",
+  "Por cada línea mala apunta «línea N: motivo» y sigue (la cabecera es la línea 1)",
+  "Devuelve la lista de errores; vacía si todo fue bien",
+]
+pista_inicial = "csv.DictReader(f, delimiter=';') y enumerate(..., start=2). Los errores de cargar ya traen su motivo."

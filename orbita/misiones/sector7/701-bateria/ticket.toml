@@ -1,0 +1,20 @@
+id = "ORB-701"
+sector = 7
+orden = 1
+titulo = "Las pruebas de la batería pasan siempre"
+tipo = "pruebas"
+prioridad = "alta"
+archivo = "bateria.py"
+xp = 100
+minutos = 12
+conceptos = ["assert", "pruebas que no prueban", "pytest.raises"]
+descripcion = """
+test_bateria.py tiene cuatro pruebas y todas salen en verde, aunque se rompa `nivel_bateria`.
+Cada una tiene un fallo distinto. Arréglalas y añade las que falten para pillar las cinco versiones rotas.
+"""
+criterios = [
+  "Las cuatro pruebas comprueban de verdad lo que dicen",
+  "Pasan con bateria.py tal como está",
+  "Pillan las cinco versiones rotas",
+]
+pista_inicial = "Una comparación sin assert no hace nada; assert x, y sólo mira x; y pytest sólo ejecuta las funciones que empiezan por test_."

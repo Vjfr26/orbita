@@ -1,0 +1,22 @@
+id = "ORB-507"
+sector = 5
+orden = 7
+titulo = "La rotación de registros se come una copia"
+tipo = "bug"
+prioridad = "alta"
+archivo = "rotacion.py"
+xp = 110
+minutos = 14
+conceptos = ["pathlib", "renombrar", "recorrer al revés"]
+descripcion = """
+Para que el registro no crezca sin fin, `rotar(ruta, copias)` lo guarda como `estacion.log.1`,
+lo que era `.1` pasa a `.2`, y así hasta `copias`; la más vieja se borra. Pero cada vez que rota
+se pierde una copia, y si el registro todavía no existe, revienta.
+"""
+criterios = [
+  "El registro pasa a ser la copia .1 y cada copia sube un número",
+  "La copia más vieja (la que pasaría de `copias`) se borra",
+  "Si falta alguna copia por el medio, las demás se mueven igual",
+  "Si el registro no existe, no hace nada",
+]
+pista_inicial = "Si mueves la .1 a la .2 antes de mover la .2, ¿qué le pasa a la .2 que había?"

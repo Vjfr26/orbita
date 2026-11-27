@@ -1,0 +1,21 @@
+id = "ORB-501"
+sector = 5
+orden = 1
+titulo = "El contador de errores cuenta avisos que no lo son"
+tipo = "bug"
+prioridad = "media"
+archivo = "registro.py"
+xp = 60
+minutos = 8
+conceptos = ["open", "with", "split"]
+descripcion = """
+Cada línea del registro de la estación es `fecha hora NIVEL mensaje`, por ejemplo
+`2026-11-27 08:00:05 ERROR sin presión`. `contar_errores(ruta)` dice cuántos errores hubo,
+pero también cuenta líneas como `INFO reintento tras ERROR`, que no son errores.
+"""
+criterios = [
+  "Cuenta las líneas cuyo nivel (la tercera palabra) es ERROR",
+  "Las líneas vacías o sin nivel no cuentan",
+  "Un registro vacío tiene 0 errores",
+]
+pista_inicial = "linea.split() parte por espacios. El nivel es la tercera parte."

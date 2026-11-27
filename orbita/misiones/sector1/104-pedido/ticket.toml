@@ -1,0 +1,20 @@
+id = "ORB-104"
+sector = 1
+orden = 4
+titulo = "El total del pedido ignora los descuentos"
+tipo = "bug"
+prioridad = "alta"
+archivo = "pedidos.py"
+xp = 60
+minutos = 8
+conceptos = ["listas", "diccionarios", "bucles"]
+descripcion = """
+Cada línea de un pedido es un diccionario con `precio`, `cantidad` y, a veces, `descuento`
+(en %). `total_pedido(lineas)` suma sin aplicar el descuento y los clientes se quejan.
+"""
+criterios = [
+  "Aplica el descuento de cada línea (si lo tiene)",
+  "Una línea sin la clave «descuento» no tiene descuento",
+  "El total va redondeado a 2 decimales",
+  "Un pedido vacío vale 0",
+]

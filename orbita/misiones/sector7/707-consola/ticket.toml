@@ -1,0 +1,20 @@
+id = "ORB-707"
+sector = 7
+orden = 7
+titulo = "La orden «estado» de la consola, sin pruebas"
+tipo = "pruebas"
+prioridad = "media"
+archivo = "consola.py"
+xp = 130
+minutos = 15
+conceptos = ["capsys", "stdout y stderr", "códigos de salida"]
+descripcion = """
+La consola de mantenimiento escribe el estado de cada sistema y devuelve un código de salida que leen
+otros programas. Con la fixture `capsys` lees lo que salió por pantalla: `.out` y `.err` por separado.
+"""
+criterios = [
+  "Comprueban lo que sale por out y por err, y el código de salida",
+  "Pasan con consola.py tal como está",
+  "Pillan las cinco versiones rotas",
+]
+pista_inicial = "Llama a capsys.readouterr() una vez después de main() y guarda el resultado: cada llamada vacía lo leído."

@@ -1,0 +1,22 @@
+id = "ORB-304"
+sector = 3
+orden = 4
+titulo = "Un puerto mal escrito arranca en el 8080 sin avisar"
+tipo = "bug"
+prioridad = "alta"
+archivo = "arranque.py"
+xp = 80
+minutos = 10
+conceptos = ["try/except", "except concreto", "mensajes de error"]
+descripcion = """
+Si la configuración no dice puerto, el servidor del laboratorio usa el 8080. Pero alguien escribió
+`"puerto": "80a0"` y el servidor arrancó en el 8080 sin decir nada: el `except` lo atrapa todo.
+Un puerto que falta es normal; un puerto mal escrito es un error y hay que decirlo.
+"""
+criterios = [
+  "Sin la clave «puerto», devuelve 8080",
+  "Devuelve el puerto como número, venga como texto o como número",
+  "Si no es un número: ValueError que diga «no es un número»",
+  "Si no está entre 1 y 65535: ValueError que lo diga",
+]
+pista_inicial = "Un except sin tipo atrapa hasta los errores que no esperabas. Separa «falta la clave» de «el valor está mal»."

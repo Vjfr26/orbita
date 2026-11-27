@@ -1,0 +1,6 @@
+numero = 7
+nombre = "Pruebas"
+descripcion = """
+En la estación nadie se fía de un cambio sin pruebas. Aquí escribes tú las pruebas, y Órbita las pasa
+contra versiones rotas del código: parametrize, approx, tmp_path, monkeypatch, dobles y capsys.
+"""

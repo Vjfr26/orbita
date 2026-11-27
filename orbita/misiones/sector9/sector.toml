@@ -1,0 +1,6 @@
+numero = 9
+nombre = "Rendimiento"
+descripcion = """
+El código funciona, pero con los datos de verdad tarda minutos. Sets, diccionarios, Counter, deque,
+bisect, cachés y generadores: misma respuesta, otra forma de llegar a ella.
+"""

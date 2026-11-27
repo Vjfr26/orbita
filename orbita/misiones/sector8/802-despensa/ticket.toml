@@ -1,0 +1,20 @@
+id = "ORB-802"
+sector = 8
+orden = 2
+titulo = "Quitar lo caducado se deja la mitad"
+tipo = "bug"
+prioridad = "media"
+archivo = "despensa.py"
+xp = 90
+minutos = 10
+conceptos = ["cambiar una lista mientras se recorre", "slicing", "mutar en el sitio"]
+descripcion = """
+`quitar_caducados` limpia la lista de la despensa, que comparten la cocina y el inventario.
+Cuando hay dos caducados seguidos, sólo quita uno. Y nadie entiende por qué.
+"""
+criterios = [
+  "Quita todos los que caducan antes de hoy, aunque vayan seguidos",
+  "Lo que caduca hoy todavía vale",
+  "Cambia la misma lista que recibe (otros módulos la tienen) y devuelve cuántos quitó",
+]
+pista_inicial = "Al quitar un elemento, el bucle salta el siguiente. productos[:] = [...] cambia el contenido sin cambiar la lista."

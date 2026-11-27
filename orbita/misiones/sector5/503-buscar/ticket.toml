@@ -1,0 +1,21 @@
+id = "ORB-503"
+sector = 5
+orden = 3
+titulo = "El buscador no encuentra «presion» si se escribió «Presión»"
+tipo = "bug"
+prioridad = "media"
+archivo = "buscador.py"
+xp = 90
+minutos = 12
+conceptos = ["unicodedata", "casefold", "comprensiones"]
+descripcion = """
+En el buscador del registro nadie escribe acentos, y `buscar(lineas, termino)` solo encuentra el texto exacto.
+Buscar «presion» tiene que encontrar «Presión baja», y «atencao» tiene que encontrar «ATENÇÃO».
+Las líneas se devuelven tal como eran, con sus acentos.
+"""
+criterios = [
+  "No distingue mayúsculas de minúsculas",
+  "No distingue letras con acento o cedilla de las que no lo llevan",
+  "Devuelve las líneas originales, en su orden",
+]
+pista_inicial = "unicodedata.normalize('NFD', texto) separa cada letra de su acento; unicodedata.combining() te dice cuál es el acento."

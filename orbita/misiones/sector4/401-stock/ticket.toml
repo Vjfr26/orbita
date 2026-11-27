@@ -1,0 +1,21 @@
+id = "ORB-401"
+sector = 4
+orden = 1
+titulo = "Recibir un producto nuevo tumba el almacén"
+tipo = "bug"
+prioridad = "alta"
+archivo = "almacen.py"
+xp = 60
+minutos = 8
+conceptos = ["diccionarios", "get", "copiar"]
+descripcion = """
+`recibir(stock, entregas)` suma al stock lo que trae cada nave: una lista de `(producto, cantidad)`.
+Si el producto ya estaba funciona, pero con uno nuevo revienta con KeyError. Y además está
+cambiando el diccionario que le pasan, cuando tendría que devolver uno nuevo.
+"""
+criterios = [
+  "Suma cada entrega a lo que ya había",
+  "Un producto que no estaba empieza en 0",
+  "Devuelve un diccionario nuevo: el que recibe no cambia",
+]
+pista_inicial = "dict.get(clave, 0) devuelve 0 si la clave no está. dict(stock) hace una copia."

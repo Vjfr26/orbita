@@ -1,0 +1,23 @@
+id = "ORB-404"
+sector = 4
+orden = 4
+titulo = "El parte de otra nave hace caer el lector"
+tipo = "bug"
+prioridad = "crítica"
+archivo = "partes.py"
+xp = 80
+minutos = 12
+conceptos = ["json.loads", "claves que faltan", "ValueError"]
+descripcion = """
+Las naves que llegan mandan un parte en JSON con `nave`, `tripulacion` y `carga` (una lista de bultos
+con `tipo` y `kg`). `leer_parte(texto)` lo resume para el control de tráfico. Cada nave lo rellena
+a su manera: unas no mandan carga, otras no dicen la tripulación, y una llegó con el JSON cortado.
+"""
+criterios = [
+  "Devuelve `nave`, `tripulacion` y `kg_totales`",
+  "Sin carga, o un bulto sin kg, cuenta como 0 kg",
+  "Sin tripulación, la tripulación es 0",
+  "Sin nave: ValueError «Al parte le falta la nave»",
+  "Si no es JSON: ValueError «El parte no es JSON válido»",
+]
+pista_inicial = "json.loads lanza json.JSONDecodeError cuando el texto no es JSON. Para lo que falta, .get()."

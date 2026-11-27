@@ -1,0 +1,22 @@
+id = "ORB-202"
+sector = 2
+orden = 2
+titulo = "Las guardias revientan el cuarto día"
+tipo = "bug"
+prioridad = "alta"
+archivo = "guardias.py"
+xp = 60
+minutos = 8
+conceptos = ["%", "IndexError", "listas"]
+descripcion = """
+`reparto_guardias(tripulantes, dias)` pone a una persona de guardia cada día, por turnos.
+Con tres tripulantes y una semana, el programa revienta con IndexError el cuarto día.
+Cuando se acaba la lista, tiene que volver a empezar por el primero.
+"""
+criterios = [
+  "Devuelve una lista con un nombre por día",
+  "Cuando se acaba la lista, vuelve a empezar por el primero",
+  "Sin días o sin tripulantes, devuelve []",
+  "No cambia la lista de tripulantes que recibe",
+]
+pista_inicial = "El resto de una división (%) da vueltas: 0, 1, 2, 0, 1, 2…"

@@ -1,0 +1,21 @@
+id = "ORB-506"
+sector = 5
+orden = 6
+titulo = "El informe se queda a medias cuando algo falla"
+tipo = "bug"
+prioridad = "crítica"
+archivo = "informes.py"
+xp = 100
+minutos = 12
+conceptos = ["escribir archivos", "modo w", "no dejar nada a medias"]
+descripcion = """
+`guardar_informe(ruta, lineas)` escribe el informe del turno, una línea por elemento. Hoy una línea
+venía vacía (`None`), la función reventó a mitad, y el informe de ayer se perdió: abrir con
+`"w"` lo vacía antes de escribir nada. Si algo falla, el informe anterior tiene que quedar como estaba.
+"""
+criterios = [
+  "Escribe una línea por elemento, cada una terminada en «\\n»",
+  "Si algo falla, el archivo que había queda intacto",
+  "No deja archivos temporales en la carpeta",
+]
+pista_inicial = "Si preparas todo el texto antes de abrir el archivo, un fallo ya no llega a tocarlo."

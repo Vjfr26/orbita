@@ -1,0 +1,20 @@
+id = "ORB-1002"
+sector = 10
+orden = 2
+titulo = "Buscar y descargar paquetes"
+tipo = "tarea"
+prioridad = "alta"
+archivo = "bodega.py"
+xp = 120
+minutos = 15
+conceptos = ["métodos", "next con valor por defecto", "sorted con key"]
+descripcion = """
+Sigue el código de ORB-1001, que ya está en bodega.py. Ahora hace falta encontrar un paquete por
+su código, sacarlo de la bodega y ver la carga agrupada por destino.
+"""
+criterios = [
+  "buscar(codigo) devuelve el paquete o None",
+  "descargar(codigo) lo saca y lo devuelve; si no está, PaqueteNoEncontrado",
+  "por_destino() da {destino: [códigos]}, del más pesado al más ligero; a igual peso, por código",
+]
+pista_inicial = "next((p for p in ... if ...), None) devuelve el primero que cumple, o None."

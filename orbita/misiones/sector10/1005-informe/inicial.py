@@ -1,0 +1,101 @@
+import csv
+import json
+import os
+from dataclasses import asdict, dataclass
+from pathlib import Path
+
+
+class BodegaLlena(Exception):
+    pass
+
+
+class PaqueteDuplicado(Exception):
+    pass
+
+
+class PaqueteNoEncontrado(Exception):
+    pass
+
+
+@dataclass(frozen=True)
+class Paquete:
+    codigo: str
+    peso: float
+    destino: str
+
+    def __post_init__(self):
+        if self.peso <= 0:
+            raise ValueError(f"peso imposible para {self.codigo}: {self.peso}")
+
+
+class Bodega:
+    def __init__(self, capacidad):
+        self.capacidad = capacidad
+        self.paquetes = []
+
+    def cargar(self, paquete):
+        if any(p.codigo == paquete.codigo for p in self.paquetes):
+            raise PaqueteDuplicado(f"{paquete.codigo} ya está en la bodega")
+        if self.peso_total() + paquete.peso > self.capacidad:
+            libre = self.capacidad - self.peso_total()
+            raise BodegaLlena(f"{paquete.codigo} pesa {paquete.peso} kg y sólo quedan {libre} kg")
+        self.paquetes.append(paquete)
+
+    def peso_total(self):
+        return sum(p.peso for p in self.paquetes)
+
+    def __len__(self):
+        return len(self.paquetes)
+
+    def buscar(self, codigo):
+        return next((p for p in self.paquetes if p.codigo == codigo), None)
+
+    def descargar(self, codigo):
+        paquete = self.buscar(codigo)
+        if paquete is None:
+            raise PaqueteNoEncontrado(f"{codigo} no está en la bodega")
+        self.paquetes.remove(paquete)
+        return paquete
+
+    def por_destino(self):
+        grupos = {}
+        for p in sorted(self.paquetes, key=lambda p: (-p.peso, p.codigo)):
+            grupos.setdefault(p.destino, []).append(p.codigo)
+        return grupos
+
+    def guardar(self, ruta):
+        ruta = Path(ruta)
+        datos = {"capacidad": self.capacidad, "paquetes": [asdict(p) for p in self.paquetes]}
+        temporal = ruta.with_name(ruta.name + ".tmp")
+        with open(temporal, "w", encoding="utf-8") as f:
+            json.dump(datos, f, ensure_ascii=False, indent=2)
+        os.replace(temporal, ruta)
+
+    @classmethod
+    def desde_archivo(cls, ruta):
+        with open(ruta, encoding="utf-8") as f:
+            datos = json.load(f)
+        bodega = cls(datos["capacidad"])
+        for p in datos["paquetes"]:
+            bodega.cargar(Paquete(**p))
+        return bodega
+
+    def importar_csv(self, ruta):
+        errores = []
+        with open(ruta, encoding="utf-8-sig", newline="") as f:
+            for numero, fila in enumerate(csv.DictReader(f, delimiter=";"), start=2):
+                texto = (fila.get("peso") or "").strip()
+                try:
+                    peso = float(texto.replace(",", "."))
+                except ValueError:
+                    errores.append(f"línea {numero}: el peso «{texto}» no es un número")
+                    continue
+                try:
+                    self.cargar(Paquete(fila["codigo"].strip(), peso, fila["destino"].strip()))
+                except (ValueError, BodegaLlena, PaqueteDuplicado) as e:
+                    errores.append(f"línea {numero}: {e}")
+        return errores
+
+    def informe(self):
+        """La tabla para el capitán: una línea por destino y el total."""
+        raise NotImplementedError

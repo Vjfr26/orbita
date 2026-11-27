@@ -1,0 +1,99 @@
+from pathlib import Path
+
+import pygame
+
+from ..contenido import Sector, Ticket, cargar_sectores
+from ..progreso import Progreso
+from ..sonido import Sonidos
+from .efectos import Avisos, Cielo, Particulas, Toasts
+from .estacion import Estacion
+from .tema import ALTO, ANCHO, FONDO, fuente, parrafo
+
+RECURSOS = Path(__file__).parent.parent / "recursos"
+
+
+class App:
+    def __init__(self, sectores: list[Sector] | None = None, progreso: Progreso | None = None) -> None:
+        pygame.mixer.pre_init(44100, -16, 1, 512)
+        pygame.init()
+        fuente.cache_clear()
+        parrafo.cache_clear()
+        pygame.display.set_caption("Órbita")
+        try:
+            self.pantalla = pygame.display.set_mode((ANCHO, ALTO), pygame.SCALED | pygame.RESIZABLE)
+        except pygame.error:
+            self.pantalla = pygame.display.set_mode((ANCHO, ALTO))
+        try:
+            pygame.display.set_icon(pygame.image.load(RECURSOS / "orbita.png"))
+        except (pygame.error, FileNotFoundError):
+            pass
+        try:
+            luna = pygame.image.load(RECURSOS / "luna.png")
+            self.avatar_luna = pygame.transform.smoothscale(luna.convert_alpha(), (52, 52))
+        except (pygame.error, FileNotFoundError):
+            self.avatar_luna = None
+        self.reloj = pygame.time.Clock()
+        self.sectores = sectores or cargar_sectores()
+        self.progreso = progreso or Progreso.cargar()
+        self.sonidos = Sonidos()
+        self.cielo, self.particulas, self.avisos, self.toasts = Cielo(), Particulas(), Avisos(), Toasts()
+        self.xp_mostrada = float(self.progreso.xp)
+        self.escena = Estacion(self)
+        self.seguir = True
+
+    def ir(self, escena) -> None:
+        self.escena.salir()
+        self.escena = escena
+
+    def ir_a_estacion(self) -> None:
+        estacion = Estacion(self)
+        if isinstance(getattr(self.escena, "sector", None), Sector):
+            estacion.sector = self.sectores.index(self.escena.sector)
+        self.ir(estacion)
+
+    def sector_de(self, ticket: Ticket) -> Sector:
+        return next(s for s in self.sectores if ticket in s.tickets)
+
+    def siguiente_de(self, ticket: Ticket) -> Ticket | None:
+        sector = self.sector_de(ticket)
+        i = sector.tickets.index(ticket)
+        return sector.tickets[i + 1] if i + 1 < len(sector.tickets) else None
+
+    def abrir_ticket(self, ticket: Ticket) -> None:
+        from .ticket import PantallaTicket
+
+        self.ir(PantallaTicket(self, ticket, self.sector_de(ticket)))
+
+    def abrir_sesion(self, sesion) -> None:
+        from .ticket import PantallaTicket
+
+        self.progreso.guardar_sesion(sesion)
+        self.ir(PantallaTicket(self, sesion.ticket, None, sesion))
+
+    def ir_a_practica(self) -> None:
+        from .practica import PantallaPractica
+
+        self.ir(PantallaPractica(self))
+
+    def paso(self, dt: float, eventos: list[pygame.event.Event]) -> None:
+        for e in eventos:
+            if e.type == pygame.QUIT:
+                self.seguir = False
+            else:
+                self.escena.evento(e)
+        self.escena.actualizar(dt)
+        self.xp_mostrada += (self.progreso.xp - self.xp_mostrada) * min(1.0, dt * 3)
+        self.pantalla.fill(FONDO)
+        self.cielo.dibujar(self.pantalla, dt)
+        self.escena.dibujar(self.pantalla, dt)
+        self.particulas.dibujar(self.pantalla, dt)
+        self.avisos.dibujar(self.pantalla, dt)
+        self.toasts.dibujar(self.pantalla, dt)
+        pygame.display.flip()
+
+    def correr(self) -> None:
+        while self.seguir:
+            dt = self.reloj.tick(60) / 1000
+            self.paso(min(dt, 0.1), pygame.event.get())
+        self.escena.salir()
+        pygame.quit()

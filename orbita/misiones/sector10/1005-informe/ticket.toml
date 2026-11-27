@@ -1,0 +1,20 @@
+id = "ORB-1005"
+sector = 10
+orden = 5
+titulo = "El informe para el capitán"
+tipo = "tarea"
+prioridad = "media"
+archivo = "bodega.py"
+xp = 130
+minutos = 15
+conceptos = ["f-strings con ancho", "agrupar", "round"]
+descripcion = """
+El capitán quiere ver la carga en una tabla antes de cada salida: cuántos paquetes y cuántos kilos
+van a cada destino, y lo llena que va la bodega. Las columnas, alineadas como en la prueba.
+"""
+criterios = [
+  "Una línea por destino, en orden alfabético",
+  "Columnas de 12, 9 y 11 caracteres; el peso con un decimal",
+  "Al final, TOTAL y el % de ocupación, redondeado",
+]
+pista_inicial = "f\"{destino:<12}{n:>9}{peso:>11.1f}\" alinea las tres columnas."

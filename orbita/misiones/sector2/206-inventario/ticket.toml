@@ -1,0 +1,22 @@
+id = "ORB-206"
+sector = 2
+orden = 6
+titulo = "Cuadrar el inventario de la despensa"
+tipo = "tarea"
+prioridad = "media"
+archivo = "inventario.py"
+xp = 80
+minutos = 12
+conceptos = ["zip", "enumerate", "listas de distinta longitud"]
+descripcion = """
+Cada noche alguien cuenta lo que hay en cada estante de la despensa. `estantes_descuadrados(esperado, contado)`
+tiene que comparar lo contado con lo que debería haber y devolver los estantes que no cuadran.
+A veces el recuento se queda a medias o alguien cuenta un estante nuevo.
+"""
+criterios = [
+  "Devuelve tuplas (estante, diferencia), con el primer estante como 1",
+  "La diferencia es contado menos esperado",
+  "Solo salen los estantes que no cuadran",
+  "Si una lista es más corta, los estantes que le faltan cuentan como 0",
+]
+pista_inicial = "zip() se para en la lista más corta. Mira qué hace itertools.zip_longest."

@@ -1,0 +1,21 @@
+id = "ORB-301"
+sector = 3
+orden = 1
+titulo = "El precio final sale por pantalla pero no vuelve"
+tipo = "bug"
+prioridad = "alta"
+archivo = "caja.py"
+xp = 50
+minutos = 6
+conceptos = ["return", "print", "valores por defecto"]
+descripcion = """
+La caja de la cafetería llama a `precio_final(precio, cantidad, descuento)` para cobrar.
+El total aparece en la terminal, pero la caja recibe `None` y cobra 0.
+"""
+criterios = [
+  "Devuelve el total en vez de imprimirlo",
+  "Redondeado a 2 decimales",
+  "Si no se pasa descuento, no hay descuento",
+  "No escribe nada en la terminal",
+]
+pista_inicial = "print() enseña un valor; return lo entrega a quien llamó a la función."

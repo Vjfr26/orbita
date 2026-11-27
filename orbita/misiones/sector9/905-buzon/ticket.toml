@@ -1,0 +1,20 @@
+id = "ORB-905"
+sector = 9
+orden = 5
+titulo = "El buzón de mensajes va más lento cuanto más lleno está"
+tipo = "rendimiento"
+prioridad = "alta"
+archivo = "buzon.py"
+xp = 110
+minutos = 14
+conceptos = ["collections.deque", "list.pop(0)", "colas"]
+descripcion = """
+Cuando llegan muchos mensajes a la vez, el `Buzon` tarda cada vez más en sacarlos. `pop(0)` y
+`insert` al principio de una lista mueven todos los demás elementos, uno a uno.
+"""
+criterios = [
+  "Igual que ahora: los urgentes salen antes, y cada grupo por orden de llegada",
+  "len() cuenta todos; sin mensajes, siguiente() devuelve None",
+  "200 000 mensajes entran y salen en menos de un segundo",
+]
+pista_inicial = "from collections import deque: popleft() no mueve nada. Dos colas, una para urgentes y otra para el resto."

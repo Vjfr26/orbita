@@ -1,0 +1,6 @@
+numero = 3
+nombre = "Funciones y errores"
+descripcion = """
+La sala de control: funciones que llaman otros módulos y que tienen que fallar bien.
+Devolver en vez de imprimir, lanzar errores claros y no tragarse los que no tocan.
+"""

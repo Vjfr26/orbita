@@ -1,0 +1,21 @@
+id = "ORB-108"
+sector = 1
+orden = 8
+titulo = "Nadie ha probado el validador de NIF"
+tipo = "pruebas"
+prioridad = "crítica"
+archivo = "nif.py"
+xp = 120
+minutos = 15
+conceptos = ["pytest", "casos límite", "pruebas que pillan fallos"]
+descripcion = """
+`nif_valido(nif)` decide qué proveedores pueden facturar a la estación, y no tiene ni una prueba.
+Escribe las pruebas en `test_nif.py`. Órbita las pasará contra el código bueno (tienen que pasar)
+y contra cinco versiones rotas (tienen que fallar con cada una).
+"""
+criterios = [
+  "Tus pruebas pasan con el código de nif.py tal como está",
+  "Pillan las cinco versiones rotas que tiene preparadas Órbita",
+  "Lee nif.py: las reglas están ahí",
+]
+pista_inicial = "Piensa en cada regla de nif.py y en un NIF que la rompa solo a ella."

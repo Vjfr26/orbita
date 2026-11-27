@@ -1,0 +1,20 @@
+id = "ORB-601"
+sector = 6
+orden = 1
+titulo = "El tanque de agua acepta más de lo que cabe"
+tipo = "bug"
+prioridad = "alta"
+archivo = "tanque.py"
+xp = 70
+minutos = 8
+conceptos = ["clases", "métodos", "estado", "ValueError"]
+descripcion = """
+La clase `Tanque` lleva la cuenta del agua potable. Ayer el panel marcaba 130 litros en un tanque de 100
+y esta mañana -12. Los métodos cambian `self.litros` sin mirar nada.
+"""
+criterios = [
+  "llenar mete sólo lo que cabe y devuelve los litros que sobran",
+  "gastar más de lo que hay lanza ValueError y deja el tanque como estaba",
+  "Una cantidad negativa en llenar o gastar lanza ValueError",
+]
+pista_inicial = "Antes de tocar self.litros, calcula cuánto cabe: min(litros, self.libre())."

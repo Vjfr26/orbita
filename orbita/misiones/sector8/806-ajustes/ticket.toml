@@ -1,0 +1,21 @@
+id = "ORB-806"
+sector = 8
+orden = 6
+titulo = "Los ajustes del panel nunca se aplican"
+tipo = "bug"
+prioridad = "alta"
+archivo = "ajustes.py"
+xp = 110
+minutos = 14
+conceptos = ["except demasiado amplio", "leer la traza", "FileNotFoundError"]
+descripcion = """
+Da igual lo que ponga ajustes.json: el panel sale siempre con los valores por defecto. `cargar_ajustes`
+tiene un `except Exception` que se traga cualquier error, el que se espera y el que no.
+"""
+criterios = [
+  "Si el archivo no existe, los ajustes por defecto",
+  "Lo que pone el archivo se aplica encima de los valores por defecto",
+  "Una clave desconocida o un brillo fuera de 0–100 lanzan ValueError que nombra el problema",
+  "Un JSON mal escrito lanza ValueError; no se esconde",
+]
+pista_inicial = "Quita el try/except y ejecuta las pruebas: la traza te dirá el error que estaba escondido."

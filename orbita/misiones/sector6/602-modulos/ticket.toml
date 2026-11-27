@@ -1,0 +1,20 @@
+id = "ORB-602"
+sector = 6
+orden = 2
+titulo = "Todos los módulos reciben las alertas de los demás"
+tipo = "bug"
+prioridad = "alta"
+archivo = "modulos.py"
+xp = 80
+minutos = 10
+conceptos = ["atributos de clase", "atributos de instancia", "__init__"]
+descripcion = """
+Cuando el laboratorio da una alerta, la cocina también la ve como suya. Y el contador `Modulo.creados`,
+que tendría que decir cuántos módulos se han dado de alta, se queda siempre en 0.
+"""
+criterios = [
+  "Cada módulo tiene sus propias alertas",
+  "Modulo.creados cuenta todos los módulos creados (ése sí es compartido)",
+  "atender() saca y devuelve la alerta más antigua de ese módulo; sin alertas, None",
+]
+pista_inicial = "Lo que se escribe en el cuerpo de la clase es de la clase, no de cada objeto. self.creados += 1 crea otro atributo en el objeto."

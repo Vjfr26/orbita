@@ -1,0 +1,22 @@
+id = "ORB-504"
+sector = 5
+orden = 4
+titulo = "Leer el CSV de la despensa"
+tipo = "tarea"
+prioridad = "alta"
+archivo = "despensa.py"
+xp = 90
+minutos = 12
+conceptos = ["csv", "DictReader", "conversión de tipos"]
+descripcion = """
+La despensa se lleva en una hoja de cálculo y se exporta en CSV. Como la hoja está en portugués,
+el separador es `;` y los decimales llevan coma: `arroz;12;1,25`. `leer_despensa(ruta)` tiene que
+devolver una lista de diccionarios con `producto`, `cantidad` (entero) y `precio` (decimal).
+"""
+criterios = [
+  "Una fila por producto, con cantidad como int y precio como float",
+  "Entiende la coma decimal: «1,25» es 1.25",
+  "Quita los espacios de alrededor y se salta las filas vacías",
+  "Funciona aunque el archivo venga de Excel (con BOM al principio)",
+]
+pista_inicial = "csv.DictReader(f, delimiter=';') usa la primera fila como nombres. Para el BOM, abre con encoding='utf-8-sig'."

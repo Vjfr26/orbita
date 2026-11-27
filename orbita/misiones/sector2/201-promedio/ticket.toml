@@ -1,0 +1,20 @@
+id = "ORB-201"
+sector = 2
+orden = 1
+titulo = "El promedio móvil se come la última lectura"
+tipo = "bug"
+prioridad = "media"
+archivo = "promedios.py"
+xp = 60
+minutos = 8
+conceptos = ["range", "slicing", "uno de más, uno de menos"]
+descripcion = """
+El panel de temperatura enseña la media de cada `ventana` lecturas seguidas.
+Con 4 lecturas y ventana 2 tendrían que salir 3 medias, y salen 2: la última siempre falta.
+"""
+criterios = [
+  "Devuelve una media por cada grupo de `ventana` lecturas seguidas",
+  "Cada media va redondeada a 2 decimales",
+  "Si la ventana es más grande que la lista, devuelve []",
+]
+pista_inicial = "Cuenta a mano cuántas ventanas caben en 4 lecturas con ventana 2 y compáralo con lo que da el range()."

@@ -1,0 +1,21 @@
+id = "ORB-308"
+sector = 3
+orden = 8
+titulo = "Nadie ha probado la tarifa de atraque"
+tipo = "pruebas"
+prioridad = "alta"
+archivo = "atraque.py"
+xp = 130
+minutos = 16
+conceptos = ["pytest.raises", "casos límite", "pruebas que pillan fallos"]
+descripcion = """
+`tarifa_atraque(horas, eslora, socio)` cobra a las naves que atracan en la estación. Las reglas
+están en atraque.py y nadie las ha probado. Escribe las pruebas en `test_atraque.py`:
+tienen que pasar con el código bueno y fallar con cada una de las cinco versiones rotas.
+"""
+criterios = [
+  "Tus pruebas pasan con atraque.py tal como está",
+  "Pillan las cinco versiones rotas que tiene preparadas Órbita",
+  "Prueba también los errores con pytest.raises",
+]
+pista_inicial = "Mira cada if de atraque.py: los fallos suelen estar justo en el borde (10 m exactos, 24 h exactas)."

@@ -1,0 +1,20 @@
+id = "ORB-604"
+sector = 6
+orden = 4
+titulo = "El termostato acepta temperaturas imposibles"
+tipo = "tarea"
+prioridad = "media"
+archivo = "termostato.py"
+xp = 90
+minutos = 12
+conceptos = ["@property", "setter", "validación"]
+descripcion = """
+Alguien puso el termostato del invernadero a -400 °C y nadie se quejó. Además, el panel americano
+necesita leer y escribir en Fahrenheit como si fuera un atributo más: `t.fahrenheit = 70`.
+"""
+criterios = [
+  "celsius por debajo de -273.15 lanza ValueError, al crear el termostato y al cambiarlo",
+  "t.fahrenheit se lee sin paréntesis: 100 °C son 212 °F",
+  "Asignar t.fahrenheit cambia celsius (y valida igual)",
+]
+pista_inicial = "Guarda el valor en self._celsius y pon un @property celsius con su @celsius.setter que valide."

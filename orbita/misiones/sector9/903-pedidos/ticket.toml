@@ -1,0 +1,20 @@
+id = "ORB-903"
+sector = 9
+orden = 3
+titulo = "El informe de pedidos tarda más que el propio envío"
+tipo = "rendimiento"
+prioridad = "alta"
+archivo = "pedidos.py"
+xp = 110
+minutos = 12
+conceptos = ["diccionario como índice", "bucles anidados", "O(n·m)"]
+descripcion = """
+`informe_pedidos` pone el nombre del cliente al lado de cada pedido. Para cada pedido recorre todos
+los clientes hasta dar con el suyo: 60 000 pedidos por 30 000 clientes.
+"""
+criterios = [
+  "Cada pedido con el nombre de su cliente, en el mismo orden",
+  "Si el cliente no existe, «desconocido»",
+  "60 000 pedidos y 30 000 clientes en menos de un segundo",
+]
+pista_inicial = "Construye antes un diccionario id → nombre. Luego cada pedido es una sola búsqueda."

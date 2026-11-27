@@ -1,0 +1,21 @@
+id = "ORB-203"
+sector = 2
+orden = 3
+titulo = "El registro de accesos sale desordenado"
+tipo = "bug"
+prioridad = "media"
+archivo = "accesos.py"
+xp = 60
+minutos = 8
+conceptos = ["set", "orden", "in"]
+descripcion = """
+La puerta del laboratorio apunta cada tarjeta que pasa, y quien entra dos veces sale repetido.
+Alguien lo arregló con `list(set(...))`: ya no hay repetidos, pero se ha perdido el orden
+de llegada, y seguridad lo necesita.
+"""
+criterios = [
+  "Cada tarjeta aparece una sola vez",
+  "En el orden en que pasó por primera vez",
+  "No cambia la lista que recibe",
+]
+pista_inicial = "Un set sirve para saber rápido si ya la has visto, pero no guarda el orden. Una lista sí."

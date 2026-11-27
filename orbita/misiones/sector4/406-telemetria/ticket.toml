@@ -1,0 +1,23 @@
+id = "ORB-406"
+sector = 4
+orden = 6
+titulo = "La telemetría no se puede guardar en JSON"
+tipo = "bug"
+prioridad = "alta"
+archivo = "telemetria.py"
+xp = 90
+minutos = 12
+conceptos = ["json.dumps", "default", "ensure_ascii"]
+descripcion = """
+`a_json(datos)` convierte cada lectura de telemetría en texto JSON para mandarla a la Tierra.
+Con la hora de la lectura (un `datetime`) revienta con TypeError; los acentos salen como `\\u00ed`;
+y como las claves no salen siempre en el mismo orden, la Tierra no puede comparar dos lecturas.
+"""
+criterios = [
+  "Claves en orden alfabético",
+  "Los acentos tal cual, sin \\u00…",
+  "Fechas y horas en formato ISO (2026-11-27T08:30:00)",
+  "Conjuntos como listas ordenadas",
+  "Cualquier otra cosa que JSON no sepa guardar: TypeError",
+]
+pista_inicial = "json.dumps tiene sort_keys, ensure_ascii y default (una función que convierte lo que JSON no conoce)."

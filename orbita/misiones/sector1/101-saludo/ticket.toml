@@ -1,0 +1,20 @@
+id = "ORB-101"
+sector = 1
+orden = 1
+titulo = "El saludo de la consola sale sin nombre"
+tipo = "bug"
+prioridad = "alta"
+archivo = "saludo.py"
+xp = 40
+minutos = 5
+conceptos = ["funciones", "f-strings", "if"]
+descripcion = """
+Al entrar en la consola de la estación aparece «Hola, !». La función `saludo(nombre)`
+tiene que saludar a quien entra por su nombre.
+"""
+criterios = [
+  "saludo(\"Ana\") devuelve \"Hola, Ana!\"",
+  "Quita los espacios de los lados y pone la primera letra en mayúscula: \"  ana \" da \"Hola, Ana!\"",
+  "Si el nombre llega vacío o solo con espacios, saluda a «tripulante»: \"Hola, tripulante!\"",
+]
+pista_inicial = "Un f-string te deja meter variables dentro del texto: f\"Hola, {nombre}!\""

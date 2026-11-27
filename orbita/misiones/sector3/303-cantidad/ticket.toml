@@ -1,0 +1,22 @@
+id = "ORB-303"
+sector = 3
+orden = 3
+titulo = "Errores que se entiendan al pedir cantidades"
+tipo = "tarea"
+prioridad = "media"
+archivo = "validacion.py"
+xp = 80
+minutos = 10
+conceptos = ["raise", "ValueError", "pytest.raises"]
+descripcion = """
+El formulario de pedidos pasa lo que escribe la gente a `leer_cantidad(texto)`. Ahora mismo
+un «doce» sale como «invalid literal for int() with base 10» y un «-3» se acepta.
+El formulario enseña el mensaje del error tal cual, así que tiene que estar en español y decir qué pasa.
+"""
+criterios = [
+  "Devuelve la cantidad como número entero (acepta espacios alrededor)",
+  "Si no es un número entero: ValueError «La cantidad tiene que ser un número entero»",
+  "Si es 0 o menos: ValueError «La cantidad tiene que ser mayor que 0»",
+  "Si pasa de 999: ValueError «Como mucho 999 unidades por pedido»",
+]
+pista_inicial = "Puedes atrapar el ValueError de int() con try/except y lanzar el tuyo con raise."

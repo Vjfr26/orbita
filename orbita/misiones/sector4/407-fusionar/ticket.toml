@@ -1,0 +1,21 @@
+id = "ORB-407"
+sector = 4
+orden = 7
+titulo = "Al aplicar ajustes se pierden los que van anidados"
+tipo = "bug"
+prioridad = "alta"
+archivo = "ajustes_luces.py"
+xp = 110
+minutos = 15
+conceptos = ["diccionarios anidados", "recursión", "copias profundas"]
+descripcion = """
+Cada módulo tiene unos ajustes de luces y se le pueden aplicar cambios: `fusionar(base, cambios)`.
+Si los cambios dicen `{"luces": {"pasillo": 10}}`, la cocina se queda sin luz, porque el diccionario
+de luces entero se sustituye en vez de mezclarse. Y quien toca el resultado está tocando también los ajustes originales.
+"""
+criterios = [
+  "Si los dos tienen un diccionario en la misma clave, se mezclan (a cualquier profundidad)",
+  "En cualquier otro caso, gana el valor de cambios",
+  "Ni base ni cambios se modifican, ni ahora ni cuando alguien toque el resultado",
+]
+pista_inicial = "Si los dos valores son diccionarios, fusiónalos con la misma función. copy.deepcopy copia hasta el fondo."

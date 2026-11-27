@@ -1,0 +1,22 @@
+id = "ORB-505"
+sector = 5
+orden = 5
+titulo = "Los registros del módulo viejo tumban el lector"
+tipo = "bug"
+prioridad = "alta"
+archivo = "lector.py"
+xp = 90
+minutos = 12
+conceptos = ["codificaciones", "bytes", "UnicodeDecodeError"]
+descripcion = """
+Los equipos nuevos escriben sus registros en UTF-8, pero el módulo viejo del hangar los escribe en latin-1.
+`leer_registro(ruta)` revienta con UnicodeDecodeError en cuanto abre uno del hangar.
+Tiene que leer los dos y devolver las líneas sin el salto de línea.
+"""
+criterios = [
+  "Lee los registros en UTF-8",
+  "Si no son UTF-8, los lee como latin-1",
+  "Devuelve una lista de líneas sin «\\n» ni «\\r»",
+  "Si el archivo empieza con BOM, el BOM no aparece en la primera línea",
+]
+pista_inicial = "Lee los bytes con Path.read_bytes() y prueba a decodificarlos: si UTF-8 falla, salta un UnicodeDecodeError."

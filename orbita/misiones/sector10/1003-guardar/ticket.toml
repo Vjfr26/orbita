@@ -1,0 +1,20 @@
+id = "ORB-1003"
+sector = 10
+orden = 3
+titulo = "Que la carga sobreviva a un reinicio"
+tipo = "tarea"
+prioridad = "alta"
+archivo = "bodega.py"
+xp = 130
+minutos = 15
+conceptos = ["json", "escritura atómica", "@classmethod"]
+descripcion = """
+Si se reinicia el ordenador de la bodega, se pierde todo. Guarda la bodega en un JSON
+`{"capacidad": …, "paquetes": [{"codigo", "peso", "destino"}, …]}` y ábrela después.
+"""
+criterios = [
+  "guardar(ruta) escribe el JSON, con los paquetes en el orden en que se cargaron y los acentos tal cual",
+  "Bodega.desde_archivo(ruta) devuelve una bodega igual",
+  "Si guardar falla a mitad, el archivo anterior sigue entero",
+]
+pista_inicial = "Escribe en ruta + '.tmp' y luego os.replace(temporal, ruta). dataclasses.asdict(p) da el diccionario de un paquete."
