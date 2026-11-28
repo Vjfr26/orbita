@@ -1,6 +1,7 @@
 """Modo práctica: el reto del día, ejercicios generados y repasar tickets ya hechos, desde cero."""
 import os
 import random
+import re
 from dataclasses import dataclass, replace
 from datetime import date
 from pathlib import Path
@@ -20,6 +21,9 @@ class Sesion:
     plantilla: str = ""
     semilla: int = 0
     original: str = ""
+
+
+IDENT = re.compile(r"(DIA|GEN|REP)-[0-9A-Za-z-]{1,40}")
 
 
 def carpeta_generados() -> Path:
@@ -75,8 +79,10 @@ def repaso(original: Ticket, tema: str, hoy: date) -> Sesion:
 
 def reabrir(ident: str, datos: dict, sectores: list[Sector]) -> Sesion | None:
     """Vuelve a montar una sesión guardada en el progreso, si todavía se puede."""
+    if not IDENT.fullmatch(ident):   # el nombre acaba siendo una carpeta: nada de rutas raras
+        return None
     modo = datos.get("modo")
-    if modo in ("dia", "generado") and datos.get("plantilla") in generador.PLANTILLAS:
+    if modo in ("dia", "generado") and datos.get("plantilla") in generador.PLANTILLAS and isinstance(datos.get("semilla"), int):
         return sesion_generada(datos["plantilla"], datos["semilla"], modo, ident)
     if modo == "repaso":
         for s in sectores:

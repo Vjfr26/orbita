@@ -81,22 +81,21 @@ class Toasts:
         self.lista.append([titulo, texto, color, 0.0])
 
     def dibujar(self, s: pygame.Surface, dt: float) -> None:
-        from .tema import ELEVADA, TENUE, TEXTO, caja
+        from . import pixel as px
 
-        y = 86
+        y = 190
         vivos = []
         for t in self.lista:
             t[3] += dt
             if t[3] > 4.2:
                 continue
             vivos.append(t)
-            entrada = min(1.0, t[3] / 0.35)
+            entrada = min(1.0, t[3] / 0.3)
             salida = min(1.0, (4.2 - t[3]) / 0.4)
-            x = ANCHO - 24 - 320 * entrada * salida
-            rect = pygame.Rect(int(x), y, 300, 64)
-            caja(s, rect, ELEVADA, t[2], 12, 2)
-            brillo(s, rect.midleft, 40, t[2], 0.6)
-            s.blit(fuente(15, True).render(t[0], True, t[2]), (rect.x + 16, rect.y + 11))
-            s.blit(fuente(14).render(t[1], True, TEXTO if t[1] else TENUE), (rect.x + 16, rect.y + 34))
-            y += 76
+            x = ANCHO - 20 - 310 * entrada * salida
+            rect = pygame.Rect(int(x), y, 290, 58)
+            px.marco(s, rect, (18, 20, 36), t[2], px.mezclar(t[2], px.BLANCO, 0.4))
+            px.texto_con_sombra(s, t[0].upper(), px.letra(16, "titulo"), t[2], (rect.x + 14, rect.y + 8))
+            s.blit(px.letra(22).render(t[1], False, px.BLANCO), (rect.x + 14, rect.y + 28))
+            y += 70
         self.lista = vivos

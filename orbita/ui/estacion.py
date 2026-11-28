@@ -1,22 +1,647 @@
+"""La estación: un corte de la nave con sus diez salas, por el que el robot se pasea de una a otra.
+
+Cada sala es un sector. Se abre al reparar todos los tickets del anterior, y su jefe espera en el
+último ticket. A la derecha, los tickets de la sala en la que está (o a la que va) el robot.
+"""
 import math
 from datetime import date
+from functools import cache
 
 import pygame
 
 from ..progreso import rango
+from . import pixel as px
+from .jefes import JEFES, jefe
 from .tema import (
-    ALTO, AMBAR, ANCHO, CIAN, COLOR_TIPO, ELEVADA, LINEA, MORADO, NOMBRE_TIPO, SUPERFICIE, TENUE, TEXTO, VERDE,
-    brillo, caja, cortar, estrella, fuente, llama, mezclar, partir,
+    ALTO, AMBAR, ANCHO, CIAN, COLOR_TIPO, ELEVADA, LINEA, NOMBRE_TIPO, SUPERFICIE, TENUE, TEXTO,
+    brillo, estrella, fuente, llama,
 )
-from .widgets import Boton, etiqueta
 
 PLAN = ["Arranque", "Bucles y listas", "Funciones y errores", "Diccionarios y JSON", "Archivos y texto",
         "Clases", "Pruebas", "Depuración", "Rendimiento", "Proyecto final"]
-CENTRO = (360, 440)
-RADIO = 238
+
+# El mapa, a baja resolución: se amplía ×4 como las salas de combate
+MAPA_ANCHO, MAPA_ALTO = 172, 168
+MAPA = pygame.Rect(16, 76, MAPA_ANCHO * px.ESCALA, MAPA_ALTO * px.ESCALA)
+PANEL = pygame.Rect(722, 76, ANCHO - 722 - 18, 676)
+COLUMNAS, FILAS, ANCHO_SALA, ALTO_SALA = (6, 64, 122), (8, 54, 100), 44, 34
+# En zigzag: tres salas por piso, y se baja por la escalera del extremo
+CASILLAS = [(0, 0), (1, 0), (2, 0), (2, 1), (1, 1), (0, 1), (0, 2), (1, 2), (2, 2), (2, 3)]
+EXTERIOR = pygame.Rect(48, 146, 120, 18)
+VELOCIDAD = 70   # píxeles del mapa por segundo
+
+
+def sala_rect(i: int) -> pygame.Rect:
+    col, fila = CASILLAS[i]
+    if fila == 3:
+        return EXTERIOR.copy()
+    return pygame.Rect(COLUMNAS[col], FILAS[fila], ANCHO_SALA, ALTO_SALA)
+
+
+def punto(i: int) -> tuple[float, float]:
+    """Dónde pisa el robot en cada sala: en el centro de la escalera, si la hay, y sobre el suelo."""
+    r = sala_rect(i)
+    x = COLUMNAS[CASILLAS[i][0]] + ANCHO_SALA / 2
+    return x, r.bottom - 5
+
+
+def camino(desde: int, hasta: int) -> list[tuple[float, float]]:
+    """De sala en sala por el zigzag: siempre en horizontal por los pasillos o en vertical por las escaleras."""
+    paso = 1 if hasta >= desde else -1
+    return [punto(i) for i in range(desde + paso, hasta + paso, paso)]
+
+
+def vecina(i: int, tecla: int) -> int | None:
+    col, fila = CASILLAS[i]
+    dc, df = {pygame.K_LEFT: (-1, 0), pygame.K_RIGHT: (1, 0), pygame.K_UP: (0, -1), pygame.K_DOWN: (0, 1)}.get(tecla, (0, 0))
+    if (dc, df) == (0, 0):
+        return None
+    if fila == 3:   # fuera sólo se sube
+        return 8 if df == -1 else None
+    destino = (col + dc, fila + df)
+    if destino[1] == 3:
+        return 9 if col == 2 else None
+    return CASILLAS.index(destino) if destino in CASILLAS else None
+
+
+@cache
+def _estrellas_fondo() -> list[tuple[int, int, float]]:
+    import random
+
+    azar = random.Random(7)
+    return [(azar.randrange(MAPA_ANCHO), azar.randrange(MAPA_ALTO), azar.random()) for _ in range(140)]
+
+
+@cache
+def _jefe_pequeno(sector: int, fotograma: int) -> pygame.Surface:
+    """El jefe en su sala, en pequeño: grande para la sala, pero sin taparla."""
+    img = jefe(JEFES[sector], fotograma * 0.5, 1, 0.0, False, 0.3 * fotograma)
+    alto = 15
+    ancho = max(8, round(img.get_width() * alto / img.get_height()))
+    return pygame.transform.scale(img, (min(ancho, 24), alto))
+
+
+def robot_mini(estado: str, t: float) -> pygame.Surface:
+    """El robot del mapa: 9×11, el mismo de las salas en pequeño."""
+    s = pygame.Surface((9, 11), pygame.SRCALPHA)
+    K, P, G, A = px.K, px.PLATA, px.GRIS, px.AGUA
+    s.set_at((3, 0), px.AMARILLO if int(t * 2) % 2 == 0 else px.NARANJA)
+    s.set_at((3, 1), K)
+    pygame.draw.rect(s, K, (0, 2, 8, 5))
+    pygame.draw.rect(s, P, (1, 3, 6, 3))
+    if estado == "subir":
+        pygame.draw.rect(s, G, (2, 3, 4, 2))   # de espaldas
+    else:
+        pygame.draw.rect(s, px.MARINO, (4, 3, 3, 2))
+        s.set_at((5, 3), A)
+    pygame.draw.rect(s, K, (1, 6, 6, 3))
+    pygame.draw.rect(s, G, (2, 7, 4, 1))
+    paso = int(t * 10) % 2 if estado in ("andar", "subir") else 0
+    for i, x in enumerate((2, 5)):
+        alto = 2 - (paso if i == 0 else 1 - paso)
+        pygame.draw.rect(s, K, (x - 1 + (0 if estado != "subir" else i * 0), 9, 2, alto))
+    if estado == "subir":   # los brazos, a la escalera
+        s.set_at((0, 6 + paso), P)
+        s.set_at((7, 7 - paso), P)
+    return s
+
+
+class Estacion:
+    def __init__(self, app) -> None:
+        self.app = app
+        self.t = 0.0
+        self.sector = 0
+        self.encima_ticket = -1
+        self.encima_sector = -1
+        self.filas: list[pygame.Rect] = []
+        self.boton_practica = px.BotonPixel("Práctica", pygame.Rect(204, 14, 120, 36), app.ir_a_practica, px.VERDEAZUL, 20)
+        self.robot: list[float] | None = None
+        self.en = 0           # la sala en la que está o por la que pasa el robot
+        self.ruta: list[tuple[float, float]] = []
+        self.mira = 1
+        self.cerrada: tuple[int, float] | None = None
+
+    def salir(self) -> None:
+        pass
+
+    def _sector_abierto(self, i: int) -> bool:
+        sectores = self.app.sectores
+        if i >= len(sectores):
+            return False
+        return i == 0 or all(self.app.progreso.estrellas(t) > 0 for t in sectores[i - 1].tickets)
+
+    def _jefe_vencido(self, i: int) -> bool:
+        return i < len(self.app.sectores) and self.app.progreso.estrellas(self.app.sectores[i].tickets[-1]) >= 2
+
+    # Moverse
+
+    def ir_a(self, i: int) -> None:
+        if not 0 <= i < len(PLAN):
+            return
+        if not self._sector_abierto(i):
+            self.cerrada = (i, self.t)
+            self.app.sonidos.sonar("fallo")
+            return
+        if i == self.sector and self.ruta:
+            return
+        self.app.sonidos.sonar("clic")
+        self.sector = i
+        if self.robot is None:
+            return
+        if self.ruta:   # a medio camino: sigue hasta la siguiente sala si va hacia allí, o vuelve a la anterior
+            siguiente = next(k for k in range(len(PLAN)) if punto(k) == self.ruta[0])
+            if (i - self.en) * (siguiente - self.en) > 0:
+                self.ruta = [punto(siguiente)] + camino(siguiente, i)
+            else:
+                self.ruta = [punto(self.en)] + camino(self.en, i)
+        else:
+            self.ruta = camino(self.en, i)
+
+    def _sala_en(self, pos: tuple[int, int]) -> int:
+        x = (pos[0] - MAPA.x) / px.ESCALA
+        y = (pos[1] - MAPA.y) / px.ESCALA
+        return next((i for i in range(len(PLAN)) if sala_rect(i).inflate(4, 4).collidepoint(x, y)), -1)
+
+    def evento(self, e: pygame.event.Event) -> None:
+        if self.boton_practica.evento(e, self.app.sonidos):
+            return
+        if e.type == pygame.KEYDOWN and e.key == pygame.K_p:
+            self.app.ir_a_practica()
+            return
+        if e.type == pygame.MOUSEMOTION:
+            self.encima_ticket = next((i for i, r in enumerate(self.filas) if r.collidepoint(e.pos)), -1)
+            self.encima_sector = self._sala_en(e.pos) if MAPA.collidepoint(e.pos) else -1
+        if e.type == pygame.MOUSEBUTTONDOWN and e.button == 1:
+            if MAPA.collidepoint(e.pos):
+                i = self._sala_en(e.pos)
+                if i >= 0:
+                    self.ir_a(i)
+                return
+            sector = self.app.sectores[self.sector]
+            for i, r in enumerate(self.filas):
+                if r.collidepoint(e.pos) and self.app.progreso.abierto(sector, i):
+                    self.app.sonidos.sonar("clic")
+                    self.app.abrir_ticket(sector.tickets[i])
+                    return
+        if e.type == pygame.KEYDOWN:
+            if e.key in (pygame.K_LEFT, pygame.K_RIGHT, pygame.K_UP, pygame.K_DOWN):
+                destino = vecina(self.sector, e.key)
+                if destino is not None:
+                    self.ir_a(destino)
+            elif e.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
+                sector = self.app.sectores[self.sector]
+                progreso = self.app.progreso
+                pendiente = next((t for i, t in enumerate(sector.tickets) if progreso.abierto(sector, i) and not progreso.estrellas(t)), None)
+                if pendiente:
+                    self.app.abrir_ticket(pendiente)
+
+    def actualizar(self, dt: float) -> None:
+        self.t += dt
+        if self.robot is None:   # aparece donde se quedó
+            self.robot = list(punto(self.sector))
+            self.en = self.sector
+        avance = VELOCIDAD * dt
+        while self.ruta and avance > 0:
+            x, y = self.ruta[0]
+            dx, dy = x - self.robot[0], y - self.robot[1]
+            distancia = math.hypot(dx, dy)
+            if distancia <= avance:
+                self.robot = [x, y]
+                avance -= distancia
+                self.ruta.pop(0)
+                self.en = next(i for i in range(len(PLAN)) if punto(i) == (x, y))
+                if not self.ruta:
+                    self.app.sonidos.sonar("blip")
+            else:
+                self.robot[0] += dx / distancia * avance
+                self.robot[1] += dy / distancia * avance
+                if abs(dx) > 0.01:
+                    self.mira = 1 if dx > 0 else -1
+                avance = 0
+
+    @property
+    def estado_robot(self) -> str:
+        if not self.ruta:
+            return "quieto"
+        x, y = self.ruta[0]
+        return "subir" if abs(x - self.robot[0]) < 0.01 and abs(y - self.robot[1]) > 0.01 else "andar"
+
+    # Dibujo
+
+    def dibujar(self, s: pygame.Surface, dt: float) -> None:
+        if self.robot is None:
+            self.actualizar(0.0)
+        s.fill((10, 12, 24))
+        self._hud(s)
+        self._mapa(s)
+        self._panel(s)
+        pista = "Flechas o clic: mover el robot  ·  Intro: el siguiente pendiente  ·  P: práctica  ·  M: música"
+        px.texto_con_sombra(s, pista, px.letra(20), px.PLATA, (MAPA.x, ALTO - 34))
+
+    def _hud(self, s: pygame.Surface) -> None:
+        p = self.app.progreso
+        pygame.draw.rect(s, (18, 20, 36), (0, 0, ANCHO, 64))
+        pygame.draw.rect(s, px.K, (0, 62, ANCHO, 2))
+        px.texto_con_sombra(s, "ÓRBITA", px.letra(24, "titulo"), px.BLANCO, (24, 18), desplazamiento=3)
+        brillo(s, (176, 32), 12, CIAN, 0.7 + 0.2 * math.sin(self.t * 3))
+        pygame.draw.rect(s, px.K, (172, 28, 9, 9))
+        pygame.draw.rect(s, px.AGUA, (174, 30, 5, 5))
+        self.boton_practica.dibujar(s)
+        if not p.ejercicios.get(f"DIA-{date.today():%Y%m%d}", {}).get("estrellas"):
+            r = self.boton_practica.rect
+            pygame.draw.rect(s, px.K, (r.right - 10, r.y - 6, 12, 12))
+            pygame.draw.rect(s, px.AMARILLO if int(self.t * 3) % 2 else px.NARANJA, (r.right - 8, r.y - 4, 8, 8))
+        nombre, minimo, siguiente = rango(p.xp)
+        x = 360
+        px.texto_con_sombra(s, "RANGO", px.letra(12, "titulo"), px.PLATA, (x, 10))
+        px.texto_con_sombra(s, nombre, px.letra(28), px.AMARILLO, (x, 26))
+        inicio = x + max(170, px.letra(28).size(nombre)[0] + 24)
+        avance = 1.0 if siguiente is None else (self.app.xp_mostrada - minimo) / max(1, siguiente - minimo)
+        celdas = 20
+        for k in range(celdas):
+            celda = pygame.Rect(inicio + k * 15, 32, 12, 14)
+            lleno = k < round(max(0.0, min(1.0, avance)) * celdas)
+            pygame.draw.rect(s, px.K, celda.inflate(4, 4))
+            pygame.draw.rect(s, px.AGUA if lleno else px.GRAFITO, celda)
+            if lleno:
+                pygame.draw.line(s, px.BLANCO, celda.topleft, (celda.right - 1, celda.y), 2)
+        texto_xp = f"{int(self.app.xp_mostrada)} XP" + (f" / {siguiente}" if siguiente else "")
+        s.blit(px.letra(20).render(texto_xp, False, px.PLATA), (inicio, 8))
+        racha = p.racha_vigente()
+        fx = ANCHO - 270
+        llama(s, fx, 48, 26, bool(racha), self.t)
+        px.texto_con_sombra(s, str(racha), px.letra(20, "titulo"), px.AMARILLO if racha else px.GRIS, (fx + 18, 20))
+        s.blit(px.letra(20).render("días seguidos", False, px.PLATA), (fx + 18 + px.letra(20, "titulo").size(str(racha))[0] + 10, 22))
+        estrellas = sum(p.estrellas(tk) for sec in self.app.sectores for tk in sec.tickets)
+        _estrella(s, (ANCHO - 76, 32), 12, px.AMARILLO)
+        px.texto_con_sombra(s, str(estrellas), px.letra(20, "titulo"), px.BLANCO, (ANCHO - 58, 20))
+
+    # El mapa
+
+    def _mapa(self, s: pygame.Surface) -> None:
+        baja = pygame.Surface((MAPA_ANCHO, MAPA_ALTO))
+        baja.fill((10, 12, 28))
+        for x, y, p in _estrellas_fondo():
+            color = px.BLANCO if (self.t * 1.5 + p * 9) % 4 < 3.4 else px.GRIS
+            baja.set_at(((x - int(self.t * (1 + 3 * p))) % MAPA_ANCHO, y), color if p > 0.45 else px.GRAFITO)
+        self._casco(baja)
+        for i in range(len(PLAN) - 1):
+            self._union(baja, i)
+        for i in range(len(PLAN)):
+            self._sala(baja, i)
+        self._dibujar_robot(baja)
+        grande = px.ampliar(baja)
+        s.blit(grande, MAPA.topleft)
+        pygame.draw.rect(s, px.K, MAPA.inflate(6, 6), 3)
+        for i in range(len(PLAN)):
+            self._rotulo(s, i)
+
+    def _casco(self, baja: pygame.Surface) -> None:
+        casco = pygame.Rect(1, 3, MAPA_ANCHO - 2, 136)
+        pygame.draw.rect(baja, px.K, casco.inflate(2, 2))
+        pygame.draw.rect(baja, (40, 46, 70), casco)
+        pygame.draw.line(baja, px.GRIS, casco.topleft, (casco.right - 1, casco.y))
+        for x in range(casco.x + 8, casco.right, 16):
+            pygame.draw.line(baja, (34, 40, 62), (x, casco.y + 1), (x, casco.bottom - 1))
+        for y in range(casco.y + 4, casco.bottom, 10):
+            baja.set_at((casco.x + 2, y), px.GRIS)
+            baja.set_at((casco.right - 3, y), px.GRIS)
+        # La antena de arriba y los paneles solares a los lados
+        pygame.draw.line(baja, px.GRIS, (86, 0), (86, 3))
+        baja.set_at((86, 0), px.ROJO if int(self.t * 2) % 2 else px.PURPURA)
+
+    def _union(self, baja: pygame.Surface, i: int) -> None:
+        """El pasillo o la escalera entre una sala y la siguiente."""
+        a, b = sala_rect(i), sala_rect(i + 1)
+        (x0, y0), (x1, y1) = punto(i), punto(i + 1)
+        abierta = self._sector_abierto(i + 1)
+        if y0 == y1:   # pasillo
+            izquierda, derecha = (a, b) if a.x < b.x else (b, a)
+            pasillo = pygame.Rect(izquierda.right, int(y0) - 10, derecha.x - izquierda.right, 15)
+            pygame.draw.rect(baja, px.K, pasillo.inflate(0, 2))
+            pygame.draw.rect(baja, (30, 34, 54), pasillo)
+            pygame.draw.rect(baja, px.GRIS, (pasillo.x, int(y0), pasillo.w, 5))
+            pygame.draw.line(baja, px.PLATA, (pasillo.x, int(y0)), (pasillo.right - 1, int(y0)))
+            luz = px.VERDE if abierta else px.ROJO
+            baja.set_at((pasillo.centerx, pasillo.y + 2), luz if int(self.t * 2) % 3 else px.mezclar(luz, px.K, 0.5))
+        else:          # escalera: del suelo de arriba al de abajo
+            x = int(x0)
+            arriba = int(min(y0, y1))
+            abajo = int(max(y0, y1))
+            pozo = pygame.Rect(x - 5, arriba, 11, abajo - arriba)
+            pygame.draw.rect(baja, px.K, pozo.inflate(2, 0))
+            pygame.draw.rect(baja, (26, 30, 48), pozo)
+            for lado in (x - 3, x + 3):
+                pygame.draw.line(baja, px.GRIS, (lado, arriba), (lado, abajo))
+            for y in range(arriba + 2, abajo, 3):
+                pygame.draw.line(baja, px.PLATA, (x - 3, y), (x + 3, y))
+
+    def _sala(self, baja: pygame.Surface, i: int) -> None:
+        r = sala_rect(i)
+        escenario = px.ESCENARIOS[i]
+        abierta = self._sector_abierto(i)
+        if escenario == "exterior":
+            self._exterior(baja, r, abierta)
+        else:
+            self._interior(baja, r, escenario)
+        sector = self.app.sectores[i] if i < len(self.app.sectores) else None
+        if sector and abierta:
+            # Las luces de los tickets: verde si está reparado, la del jefe en rojo mientras siga vivo
+            n = len(sector.tickets)
+            x0 = r.right - 3 - n * 2
+            for k, ticket in enumerate(sector.tickets):
+                hecho = self.app.progreso.estrellas(ticket) > 0
+                jefe_vivo = k == n - 1 and not self._jefe_vencido(i)
+                color = px.VERDE if hecho and not jefe_vivo else (px.ROJO if jefe_vivo and int(self.t * 3 + i) % 2 else px.GRAFITO)
+                if k == n - 1 and hecho and jefe_vivo:
+                    color = px.AMARILLO
+                baja.set_at((x0 + k * 2, r.y + 4), color)
+            if i + 1 in JEFES and self._jefe_vencido(i):   # la bandera de que el sector es tuyo
+                bx, suelo = r.right - 9, r.bottom - 5
+                ondea = int(self.t * 4 + i) % 2
+                pygame.draw.line(baja, px.K, (bx + 1, suelo), (bx + 1, suelo - 14))
+                pygame.draw.line(baja, px.PLATA, (bx, suelo), (bx, suelo - 14))
+                pygame.draw.rect(baja, px.K, (bx + 1, suelo - 15, 8, 6))
+                pygame.draw.rect(baja, px.VERDE, (bx + 1, suelo - 14, 7 - ondea, 4))
+                baja.set_at((bx + 4, suelo - 12), px.AMARILLO)
+            elif i + 1 in JEFES:
+                img = _jefe_pequeno(i + 1, int(self.t * 3 + i) % 2)
+                jx = r.right - img.get_width() - 3
+                jy = r.bottom - 5 - img.get_height() - int(abs(math.sin(self.t * 2 + i)))
+                if escenario == "oscuridad":   # a oscuras sólo se le ven los ojos
+                    baja.set_at((jx + 3, jy + 5), px.ROJO)
+                    baja.set_at((jx + 6, jy + 5), px.ROJO)
+                else:
+                    baja.blit(img, (jx, jy))
+        if not abierta:
+            capa = pygame.Surface(r.size, pygame.SRCALPHA)
+            capa.fill((8, 8, 18, 190))
+            baja.blit(capa, r.topleft)
+            temblor = 0
+            if self.cerrada and self.cerrada[0] == i and self.t - self.cerrada[1] < 0.4:
+                temblor = int(math.sin((self.t - self.cerrada[1]) * 60) * 2)
+            _candado(baja, r.centerx - 3 + temblor, r.centery - 5)
+        if i == self.sector:   # la sala elegida, con un marco que parpadea
+            color = px.AMARILLO if int(self.t * 3) % 2 else px.NARANJA
+            pygame.draw.rect(baja, color, r.inflate(2, 2), 1)
+        elif i == self.encima_sector and abierta:
+            pygame.draw.rect(baja, px.PLATA, r.inflate(2, 2), 1)
+
+    def _interior(self, baja: pygame.Surface, r: pygame.Rect, escenario: str) -> None:
+        pared, junta = px.PARED[escenario]
+        t = self.t
+        pygame.draw.rect(baja, px.K, r.inflate(2, 2))
+        pygame.draw.rect(baja, pared, r)
+        for x in range(r.x + 11, r.right, 11):
+            pygame.draw.line(baja, junta, (x, r.y + 2), (x, r.bottom - 6))
+        pygame.draw.rect(baja, px.GRIS, (r.x, r.y, r.w, 2))
+        pygame.draw.line(baja, px.PLATA, r.topleft, (r.right - 1, r.y))
+        suelo = {"invernadero": (70, 90, 80), "reactor": (80, 50, 60), "oscuridad": px.GRAFITO}.get(escenario, px.GRIS)
+        pygame.draw.rect(baja, suelo, (r.x, r.bottom - 5, r.w, 5))
+        pygame.draw.line(baja, px.mezclar(suelo, px.BLANCO, 0.35), (r.x, r.bottom - 5), (r.right - 1, r.bottom - 5))
+        x, y = r.x, r.y
+        if escenario in ("hangar", "comunicaciones", "invernadero", "laboratorio"):
+            ventana = pygame.Rect(x + 4, y + 5, 18, 9)
+            pygame.draw.rect(baja, px.GRIS, ventana.inflate(2, 2))
+            pygame.draw.rect(baja, (10, 12, 28), ventana)
+            for k in range(4):
+                baja.set_at((ventana.x + (k * 5 + int(t * 2)) % ventana.w, ventana.y + 2 + (k * 3) % 6), px.BLANCO if k % 2 else px.PLATA)
+        if escenario == "hangar":
+            pygame.draw.polygon(baja, px.PLATA, [(x + 6, r.bottom - 6), (x + 20, r.bottom - 6), (x + 16, r.bottom - 11), (x + 9, r.bottom - 11)])
+            pygame.draw.line(baja, px.AGUA, (x + 11, r.bottom - 10), (x + 14, r.bottom - 10))
+            for k in range(0, r.w, 4):
+                baja.set_at((x + k, r.bottom - 6), px.AMARILLO)
+        elif escenario == "invernadero":
+            for k in range(4):
+                mx = x + 3 + k * 6
+                pygame.draw.rect(baja, px.NARANJA, (mx, r.bottom - 8, 4, 3))
+                alto = 3 + int((math.sin(t + k) + 1) * 1)
+                pygame.draw.line(baja, px.LIMA if k % 2 else px.VERDE, (mx + 1, r.bottom - 9), (mx + 1, r.bottom - 9 - alto))
+        elif escenario == "taller":
+            for gx, gy, gr in ((x + 8, y + 10, 4), (x + 15, y + 15, 3)):
+                pygame.draw.circle(baja, px.PLATA, (gx, gy), gr)
+                pygame.draw.circle(baja, px.GRIS, (gx, gy), gr - 1)
+                a = t * (2 if gr == 4 else -3)
+                baja.set_at((int(gx + math.cos(a) * (gr - 1)), int(gy + math.sin(a) * (gr - 1))), px.K)
+            if int(t * 8) % 5 == 0:
+                baja.set_at((x + 20, r.bottom - 9), px.AMARILLO)
+        elif escenario == "almacen":
+            for k, (cx, fila) in enumerate(((x + 3, 0), (x + 11, 0), (x + 7, 1), (x + 19, 0))):
+                color = (px.NARANJA, px.AMARILLO, (180, 120, 70), px.NARANJA)[k]
+                caja = pygame.Rect(cx, r.bottom - 11 - fila * 6, 7, 6)
+                pygame.draw.rect(baja, px.K, caja)
+                pygame.draw.rect(baja, color, caja.inflate(-2, -2))
+        elif escenario == "comunicaciones":
+            pantalla = pygame.Rect(x + 4, y + 17, 14, 7)
+            pygame.draw.rect(baja, px.K, pantalla.inflate(2, 2))
+            pygame.draw.rect(baja, (10, 30, 30), pantalla)
+            for k in range(pantalla.w):
+                baja.set_at((pantalla.x + k, pantalla.centery + int(math.sin(t * 6 + k * 0.8) * 2)), px.LIMA)
+            pygame.draw.line(baja, px.GRIS, (x + 30, y + 3), (x + 30, y + 10))
+            pygame.draw.ellipse(baja, px.PLATA, (x + 25, y + 2, 10, 4))
+        elif escenario == "laboratorio":
+            for k in range(3):
+                fx = x + 4 + k * 6
+                pygame.draw.rect(baja, px.K, (fx, r.bottom - 10, 4, 5))
+                pygame.draw.rect(baja, (px.LIMA, px.AGUA, px.NARANJA)[k], (fx + 1, r.bottom - 8, 2, 2))
+                baja.set_at((fx + 1 + k % 2, r.bottom - 11 - int((t * 6 + k * 2) % 4)), px.BLANCO)
+        elif escenario == "cuarentena":
+            for k in range(0, r.w, 4):
+                pygame.draw.line(baja, px.ROJO, (x + k, r.bottom - 6), (x + k + 2, r.bottom - 6))
+            pygame.draw.rect(baja, px.ROJO if int(t * 3) % 2 else px.PURPURA, (x + 6, y + 3, 3, 2))
+            capa = pygame.Surface(r.size, pygame.SRCALPHA)
+            capa.fill((177, 62, 83, int(30 + 20 * math.sin(t * 4))))
+            baja.blit(capa, r.topleft)
+        elif escenario == "oscuridad":
+            capa = pygame.Surface(r.size, pygame.SRCALPHA)
+            capa.fill((4, 4, 10, 150))
+            baja.blit(capa, r.topleft)
+            if (t * 7) % 9 < 0.4:
+                pygame.draw.rect(baja, px.AMARILLO, (r.centerx - 4, y + 2, 8, 1))
+        elif escenario == "reactor":
+            centro = (x + 12, y + 15)
+            pulso = 0.5 + 0.5 * math.sin(t * 3)
+            for radio, color in ((7, px.K), (6, px.PURPURA), (4, px.ROJO), (3, px.NARANJA), (1, px.AMARILLO)):
+                pygame.draw.circle(baja, color, centro, radio + (1 if radio < 5 and pulso > 0.5 else 0))
+
+    def _exterior(self, baja: pygame.Surface, r: pygame.Rect, abierta: bool) -> None:
+        """Fuera de la estación: una pasarela colgada del casco, con el planeta debajo."""
+        pygame.draw.circle(baja, px.AZUL, (r.centerx + 30, MAPA_ALTO + 26), 34)
+        pygame.draw.circle(baja, px.VERDE, (r.centerx + 18, MAPA_ALTO - 4), 8)
+        pygame.draw.circle(baja, px.CELESTE, (r.centerx + 30, MAPA_ALTO + 26), 34, 1)
+        pygame.draw.rect(baja, px.K, (r.x - 1, r.bottom - 6, r.w + 2, 6))
+        pygame.draw.rect(baja, px.GRAFITO, (r.x, r.bottom - 5, r.w, 4))
+        pygame.draw.line(baja, px.GRIS, (r.x, r.bottom - 5), (r.right - 1, r.bottom - 5))
+        for x in range(r.x + 2, r.right, 10):
+            pygame.draw.line(baja, px.GRIS, (x, r.bottom - 5), (x, r.bottom - 11))
+            baja.set_at((x, r.bottom - 12), px.ROJO if (self.t * 2 + x) % 3 < 1.5 else px.PURPURA)
+        pygame.draw.line(baja, px.GRIS, (r.x + 2, r.bottom - 10), (r.right - 3, r.bottom - 10))
+
+    def _dibujar_robot(self, baja: pygame.Surface) -> None:
+        estado = self.estado_robot
+        img = robot_mini(estado, self.t)
+        if self.mira < 0 and estado != "subir":
+            img = pygame.transform.flip(img, True, False)
+        x, y = self.robot
+        bote = -1 if estado == "quieto" and int(self.t * 2) % 2 else 0
+        baja.blit(img, (int(x) - 4, int(y) - 11 + bote))
+
+    def _rotulo(self, s: pygame.Surface, i: int) -> None:
+        """El número de cada sala y, de la elegida o la que está bajo el ratón, el nombre."""
+        r = sala_rect(i)
+        x = MAPA.x + r.x * px.ESCALA + 8
+        y = MAPA.y + r.y * px.ESCALA + 10
+        abierta = self._sector_abierto(i)
+        numero = px.letra(12, "titulo").render(str(i + 1), False, px.BLANCO if abierta else px.GRIS)
+        placa = numero.get_rect(topleft=(x, y)).inflate(8, 4)
+        if i == 9:
+            placa.topleft = (MAPA.x + r.x * px.ESCALA + 6, MAPA.y + r.y * px.ESCALA - 26)
+        pygame.draw.rect(s, px.K, placa)
+        s.blit(numero, numero.get_rect(center=placa.center))
+        if i in (self.encima_sector, self.sector) and not (i == self.sector and self.encima_sector not in (-1, i)):
+            texto = PLAN[i] if i < len(self.app.sectores) else f"{PLAN[i]} · próximamente"
+            if not abierta:
+                texto += " · cerrada"
+            img = px.letra(20).render(texto, False, px.BLANCO if abierta else px.PLATA)
+            caja = img.get_rect(midtop=(MAPA.x + r.centerx * px.ESCALA, MAPA.y + r.bottom * px.ESCALA + 4)).inflate(12, 4)
+            if i == 9:
+                caja.bottom = MAPA.y + r.y * px.ESCALA - 4
+            caja.clamp_ip(MAPA)
+            pygame.draw.rect(s, px.K, caja)
+            s.blit(img, img.get_rect(center=caja.center))
+
+    # El panel de la sala
+
+    def _panel(self, s: pygame.Surface) -> None:
+        panel = PANEL
+        px.marco(s, panel, (18, 22, 40))
+        self.filas = []
+        if self.sector >= len(self.app.sectores):
+            return
+        sector = self.app.sectores[self.sector]
+        progreso = self.app.progreso
+        x = panel.x + 18
+        px.texto_con_sombra(s, f"SECTOR {sector.numero} · {PLAN[self.sector].upper()}", px.letra(12, "titulo"), px.AGUA, (x, panel.y + 14))
+        px.texto_con_sombra(s, sector.nombre, px.letra(32), px.BLANCO, (x, panel.y + 32))
+        y = panel.y + 66
+        lineas = _partir(sector.descripcion, px.letra(20), panel.w - 36)
+        if len(lineas) > 2:
+            lineas = [lineas[0], _cortar(lineas[1] + " " + lineas[2], px.letra(20), panel.w - 36)]
+        for linea in lineas:
+            s.blit(px.letra(20).render(linea, False, px.PLATA), (x, y))
+            y += 19
+        y = self._tarjeta_jefe(s, pygame.Rect(panel.x + 12, panel.y + 110, panel.w - 24, 92)) + 10
+        alto = 52
+        for i, ticket in enumerate(sector.tickets):
+            fila = pygame.Rect(panel.x + 12, y, panel.w - 24, alto - 4)
+            self.filas.append(fila)
+            abierto = progreso.abierto(sector, i)
+            ganadas = progreso.estrellas(ticket)
+            es_jefe = i == len(sector.tickets) - 1
+            fondo = (30, 36, 60) if self.encima_ticket == i and abierto else (22, 26, 46)
+            pygame.draw.rect(s, px.K, fila.inflate(2, 2))
+            pygame.draw.rect(s, fondo, fila)
+            color = COLOR_TIPO.get(ticket.tipo, CIAN)
+            color = _a_paleta(color) if abierto else px.GRAFITO
+            pygame.draw.rect(s, color, (fila.x, fila.y, 5, fila.h))
+            px.texto_con_sombra(s, ticket.id, px.letra(12, "titulo"), px.PLATA if abierto else px.GRIS, (fila.x + 14, fila.y + 6))
+            tipo = NOMBRE_TIPO.get(ticket.tipo, ticket.tipo.upper())
+            etiqueta = px.letra(18).render(tipo, False, px.BLANCO if abierto else px.GRIS)
+            caja = pygame.Rect(fila.x + 96, fila.y + 5, etiqueta.get_width() + 10, 16)
+            pygame.draw.rect(s, color, caja)
+            s.blit(etiqueta, etiqueta.get_rect(center=caja.center))
+            if es_jefe:
+                jefe_txt = px.letra(12, "titulo").render("JEFE", False, px.AMARILLO if abierto else px.GRIS)
+                jcaja = pygame.Rect(caja.right + 8, fila.y + 5, jefe_txt.get_width() + 10, 16)
+                pygame.draw.rect(s, px.ROJO if abierto else px.GRAFITO, jcaja)
+                s.blit(jefe_txt, jefe_txt.get_rect(center=jcaja.center))
+            titulo = _cortar(ticket.titulo, px.letra(24), fila.w - 120)
+            s.blit(px.letra(24).render(titulo, False, px.BLANCO if abierto else px.GRIS), (fila.x + 14, fila.y + 22))
+            if abierto:
+                for k in range(3):
+                    _estrella(s, (fila.right - 70 + k * 24, fila.centery), 9, px.AMARILLO if k < ganadas else px.GRAFITO)
+            else:
+                _candado(s, fila.right - 36, fila.centery - 8, 2)
+            y += alto
+
+    def _tarjeta_jefe(self, s: pygame.Surface, r: pygame.Rect) -> int:
+        i = self.sector
+        ficha = JEFES.get(i + 1)
+        if not ficha:
+            return r.y
+        vencido = self._jefe_vencido(i)
+        pygame.draw.rect(s, px.K, r.inflate(2, 2))
+        pygame.draw.rect(s, (30, 18, 34) if not vencido else (18, 34, 30), r)
+        img = jefe(ficha, self.t, 1, 0.0, False, 0.2 + 0.2 * math.sin(self.t * 3))
+        escala = min(2.0, (r.h - 12) / img.get_height(), 120 / img.get_width())
+        img = pygame.transform.scale(img, (int(img.get_width() * escala), int(img.get_height() * escala)))
+        if vencido:
+            img = pygame.mask.from_surface(img).to_surface(setcolor=(*px.GRAFITO, 255), unsetcolor=(0, 0, 0, 0))
+        zona = pygame.Rect(r.x + 6, r.y + 6, 124, r.h - 12)
+        s.blit(img, img.get_rect(midbottom=(zona.centerx, zona.bottom)))
+        x = zona.right + 12
+        px.texto_con_sombra(s, "JEFE DEL SECTOR", px.letra(12, "titulo"), px.ROJO if not vencido else px.VERDE, (x, r.y + 10))
+        px.texto_con_sombra(s, ficha.nombre, px.letra(28), px.BLANCO, (x, r.y + 26))
+        if vencido:
+            estado = "Derrotado. El sector es tuyo."
+        elif self.app.progreso.estrellas(self.app.sectores[i].tickets[-1]):
+            estado = "Tocado: le quedan trozos escondidos."
+        else:
+            estado = f"{ficha.lema}. Te espera en el último ticket."
+        for k, linea in enumerate(_partir(estado, px.letra(20), r.right - x - 10)[:2]):
+            s.blit(px.letra(20).render(linea, False, px.PLATA), (x, r.y + 52 + k * 18))
+        return r.bottom
+
+
+def _candado(s: pygame.Surface, x: int, y: int, escala: int = 1) -> None:
+    e = escala
+    pygame.draw.rect(s, px.K, (x - e, y + 3 * e, 9 * e, 7 * e))
+    pygame.draw.rect(s, px.AMARILLO, (x, y + 4 * e, 7 * e, 5 * e))
+    pygame.draw.rect(s, px.K, (x + 3 * e, y + 5 * e, e, 2 * e))
+    pygame.draw.rect(s, px.K, (x, y - e, 7 * e, 5 * e), e)
+    pygame.draw.rect(s, px.PLATA, (x + e, y, 5 * e, 4 * e), e)
+
+
+def _estrella(s: pygame.Surface, centro: tuple[int, int], radio: int, color: tuple) -> None:
+    cx, cy = centro
+    puntos = []
+    for i in range(10):
+        angulo = -math.pi / 2 + i * math.pi / 5
+        rr = radio if i % 2 == 0 else radio * 0.45
+        puntos.append((round(cx + rr * math.cos(angulo)), round(cy + rr * math.sin(angulo))))
+    pygame.draw.polygon(s, px.K, [(x + 2, y + 2) for x, y in puntos])
+    pygame.draw.polygon(s, color, puntos)
+    pygame.draw.polygon(s, px.K, puntos, 2)
+
+
+def _a_paleta(color: tuple) -> tuple:
+    """El color de un tipo de ticket, llevado al más cercano de la paleta del pixel art."""
+    paleta = (px.ROJO, px.AZUL, px.PURPURA, px.VERDE, px.NARANJA, px.VERDEAZUL)
+    return min(paleta, key=lambda c: sum((a - b) ** 2 for a, b in zip(c, color)))
+
+
+def _partir(texto: str, fuente_: pygame.font.Font, ancho: int) -> list[str]:
+    lineas, actual = [], ""
+    for palabra in texto.split():
+        prueba = f"{actual} {palabra}".strip()
+        if fuente_.size(prueba)[0] <= ancho or not actual:
+            actual = prueba
+        else:
+            lineas.append(actual)
+            actual = palabra
+    return lineas + ([actual] if actual else [])
+
+
+def _cortar(texto: str, fuente_: pygame.font.Font, ancho: int) -> str:
+    if fuente_.size(texto)[0] <= ancho:
+        return texto
+    while texto and fuente_.size(texto + "…")[0] > ancho:
+        texto = texto[:-1]
+    return texto + "…"
 
 
 def barra_superior(app, s: pygame.Surface, t: float) -> None:
+    """La barra de arriba de la práctica: rango, racha y estrellas."""
     p = app.progreso
     pygame.draw.rect(s, (*SUPERFICIE,), (0, 0, ANCHO, 64))
     pygame.draw.line(s, LINEA, (0, 64), (ANCHO, 64))
@@ -24,7 +649,6 @@ def barra_superior(app, s: pygame.Surface, t: float) -> None:
     s.blit(titulo, (28, 16))
     brillo(s, (28 + titulo.get_width() + 18, 32), 14, CIAN, 0.8 + 0.2 * math.sin(t * 3))
     pygame.draw.circle(s, CIAN, (28 + titulo.get_width() + 18, 32), 5)
-
     nombre, minimo, siguiente = rango(p.xp)
     x = 470
     s.blit(fuente(14).render("Rango", True, TENUE), (x, 10))
@@ -39,7 +663,6 @@ def barra_superior(app, s: pygame.Surface, t: float) -> None:
     brillo(s, lleno.midright, 16, CIAN, 0.9)
     texto_xp = f"{int(app.xp_mostrada)} XP" + (f" / {siguiente}" if siguiente else "")
     s.blit(fuente(13).render(texto_xp, True, TENUE), (barra.x, 10))
-
     racha = p.racha_vigente()
     estrellas = sum(p.estrellas(tk) for sec in app.sectores for tk in sec.tickets)
     fx = ANCHO - 250
@@ -48,157 +671,3 @@ def barra_superior(app, s: pygame.Surface, t: float) -> None:
     s.blit(fuente(13).render("días seguidos", True, TENUE), (fx + 44, 24))
     estrella(s, (ANCHO - 70, 32), 11, AMBAR)
     s.blit(fuente(18, True).render(str(estrellas), True, TEXTO), (ANCHO - 52, 20))
-
-
-class Estacion:
-    def __init__(self, app) -> None:
-        self.app = app
-        self.t = 0.0
-        self.sector = 0
-        self.encima_ticket = -1
-        self.encima_sector = -1
-        self.filas: list[pygame.Rect] = []
-        self.boton_practica = Boton("Práctica", pygame.Rect(196, 14, 128, 36), app.ir_a_practica, "secundario", 14)
-
-    def salir(self) -> None:
-        pass
-
-    def _posicion(self, i: int) -> tuple[float, float]:
-        angulo = -math.pi / 2 + i * math.tau / len(PLAN)
-        return CENTRO[0] + RADIO * math.cos(angulo), CENTRO[1] + RADIO * math.sin(angulo)
-
-    def _sector_abierto(self, i: int) -> bool:
-        sectores = self.app.sectores
-        if i >= len(sectores):
-            return False
-        return i == 0 or all(self.app.progreso.estrellas(t) > 0 for t in sectores[i - 1].tickets)
-
-    def evento(self, e: pygame.event.Event) -> None:
-        if self.boton_practica.evento(e, self.app.sonidos):
-            return
-        if e.type == pygame.KEYDOWN and e.key == pygame.K_p:
-            self.app.ir_a_practica()
-            return
-        if e.type == pygame.MOUSEMOTION:
-            self.encima_ticket = next((i for i, r in enumerate(self.filas) if r.collidepoint(e.pos)), -1)
-            self.encima_sector = next((i for i in range(len(PLAN)) if math.dist(e.pos, self._posicion(i)) < 36), -1)
-        if e.type == pygame.MOUSEBUTTONDOWN and e.button == 1:
-            for i in range(len(PLAN)):
-                if math.dist(e.pos, self._posicion(i)) < 36 and self._sector_abierto(i):
-                    self.sector = i
-                    self.app.sonidos.sonar("clic")
-            for i, r in enumerate(self.filas):
-                if r.collidepoint(e.pos) and self.app.progreso.abierto(self.app.sectores[self.sector], i):
-                    self.app.sonidos.sonar("clic")
-                    self.app.abrir_ticket(self.app.sectores[self.sector].tickets[i])
-        if e.type == pygame.KEYDOWN and e.key == pygame.K_RETURN:
-            sector = self.app.sectores[self.sector]
-            pendiente = next((t for i, t in enumerate(sector.tickets) if self.app.progreso.abierto(sector, i) and not self.app.progreso.estrellas(t)), None)
-            if pendiente:
-                self.app.abrir_ticket(pendiente)
-
-    def actualizar(self, dt: float) -> None:
-        self.t += dt
-
-    def dibujar(self, s: pygame.Surface, dt: float) -> None:
-        barra_superior(self.app, s, self.t)
-        self.boton_practica.dibujar(s)
-        if not self.app.progreso.ejercicios.get(f"DIA-{date.today():%Y%m%d}", {}).get("estrellas"):
-            r = self.boton_practica.rect
-            brillo(s, (r.right - 8, r.y + 8), 12, AMBAR, 0.6 + 0.3 * math.sin(self.t * 4))
-            pygame.draw.circle(s, AMBAR, (r.right - 8, r.y + 8), 4)
-        self._estacion(s)
-        self._lista(s)
-        pista = fuente(13).render("Elige un ticket. Se abre en VS Code y Órbita ejecuta sus pruebas cada vez que guardas.  ·  Intro: el siguiente pendiente  ·  P: práctica", True, TENUE)
-        s.blit(pista, (28, ALTO - 30))
-
-    def _estacion(self, s: pygame.Surface) -> None:
-        cx, cy = CENTRO
-        for k in range(3):
-            radio = RADIO + 40 - k * 4
-            pygame.draw.circle(s, mezclar((10, 16, 28), LINEA, 0.4), (cx, cy), radio, 1)
-        for i in range(64):
-            angulo = self.t * 0.15 + i * math.tau / 64
-            if i % 2 == 0:
-                a = (cx + (RADIO + 20) * math.cos(angulo), cy + (RADIO + 20) * math.sin(angulo))
-                b = (cx + (RADIO + 20) * math.cos(angulo + 0.05), cy + (RADIO + 20) * math.sin(angulo + 0.05))
-                pygame.draw.line(s, LINEA, a, b, 2)
-        for i in range(len(PLAN)):
-            x, y = self._posicion(i)
-            abierto = self._sector_abierto(i)
-            pygame.draw.line(s, mezclar(LINEA, CIAN, 0.5) if abierto else LINEA, (cx, cy), (x, y), 2 if abierto else 1)
-        brillo(s, (cx, cy), 120, CIAN, 0.5 + 0.15 * math.sin(self.t * 2))
-        pygame.draw.circle(s, SUPERFICIE, (cx, cy), 78)
-        pygame.draw.circle(s, mezclar(CIAN, MORADO, 0.5 + 0.5 * math.sin(self.t)), (cx, cy), 78, 2)
-        sector = self.app.sectores[self.sector] if self.sector < len(self.app.sectores) else None
-        hechos = sum(1 for t in sector.tickets if self.app.progreso.estrellas(t)) if sector else 0
-        total = len(sector.tickets) if sector else 1
-        pygame.draw.arc(s, VERDE, (cx - 70, cy - 70, 140, 140), math.pi / 2 - math.tau * hechos / total, math.pi / 2, 5)
-        uno = fuente(14).render(f"SECTOR {self.sector + 1}", True, TENUE)
-        dos = fuente(18, True).render(PLAN[self.sector], True, TEXTO)
-        tres = fuente(14).render(f"{hechos}/{total} reparados", True, VERDE if hechos == total else TENUE)
-        s.blit(uno, uno.get_rect(center=(cx, cy - 22)))
-        s.blit(dos, dos.get_rect(center=(cx, cy + 2)))
-        s.blit(tres, tres.get_rect(center=(cx, cy + 26)))
-        for i, nombre in enumerate(PLAN):
-            x, y = self._posicion(i)
-            abierto = self._sector_abierto(i)
-            elegido = i == self.sector
-            if abierto:
-                brillo(s, (int(x), int(y)), 60 if elegido else 44, CIAN if elegido else AZUL_SUAVE, 0.9 if elegido else 0.5)
-            pygame.draw.circle(s, ELEVADA if abierto else SUPERFICIE, (x, y), 30)
-            pygame.draw.circle(s, CIAN if elegido else (mezclar(LINEA, CIAN, 0.6) if abierto else LINEA), (x, y), 30, 2)
-            numero = fuente(18, True).render(str(i + 1), True, TEXTO if abierto else TENUE)
-            s.blit(numero, numero.get_rect(center=(x, y)))
-            if not abierto:
-                candado = pygame.Rect(0, 0, 12, 9)
-                candado.center = (int(x) + 18, int(y) + 18)
-                pygame.draw.rect(s, TENUE, candado, border_radius=2)
-                pygame.draw.arc(s, TENUE, (candado.x + 2, candado.y - 7, 8, 12), 0, math.pi, 2)
-            if self.encima_sector == i or elegido:
-                texto = nombre if i < len(self.app.sectores) else f"{nombre} · próximamente"
-                etiqueta_img = fuente(13, True).render(texto, True, TEXTO if abierto else TENUE)
-                destino = etiqueta_img.get_rect(center=(x, y + 46))
-                fondo = destino.inflate(14, 8)
-                pygame.draw.rect(s, SUPERFICIE, fondo, border_radius=8)
-                s.blit(etiqueta_img, destino)
-
-    def _lista(self, s: pygame.Surface) -> None:
-        panel = pygame.Rect(720, 88, ANCHO - 744, ALTO - 136)
-        caja(s, panel, SUPERFICIE, LINEA, 16)
-        if self.sector >= len(self.app.sectores):
-            return
-        sector = self.app.sectores[self.sector]
-        s.blit(fuente(13, True).render(f"SECTOR {sector.numero}", True, CIAN), (panel.x + 24, panel.y + 20))
-        s.blit(fuente(24, True).render(sector.nombre, True, TEXTO), (panel.x + 24, panel.y + 40))
-        y = panel.y + 76
-        for linea in partir(sector.descripcion, fuente(14), panel.w - 48)[:3]:
-            s.blit(fuente(14).render(linea, True, TENUE), (panel.x + 24, y))
-            y += 20
-        y += 14
-        self.filas = []
-        for i, ticket in enumerate(sector.tickets):
-            fila = pygame.Rect(panel.x + 16, y, panel.w - 32, 56)
-            self.filas.append(fila)
-            abierto = self.app.progreso.abierto(sector, i)
-            ganadas = self.app.progreso.estrellas(ticket)
-            if self.encima_ticket == i and abierto:
-                pygame.draw.rect(s, ELEVADA, fila, border_radius=12)
-                pygame.draw.rect(s, mezclar(LINEA, CIAN, 0.6), fila, 1, border_radius=12)
-            color = COLOR_TIPO.get(ticket.tipo, CIAN)
-            pygame.draw.rect(s, color if abierto else LINEA, (fila.x + 8, fila.y + 10, 4, fila.h - 20), border_radius=2)
-            s.blit(fuente(12, True, True).render(ticket.id, True, TENUE), (fila.x + 22, fila.y + 8))
-            etiqueta(s, NOMBRE_TIPO.get(ticket.tipo, ticket.tipo.upper()), fila.x + 96, fila.y + 5, color if abierto else TENUE, 11)
-            titulo = cortar(ticket.titulo, fuente(16, True), fila.w - 140)
-            s.blit(fuente(16, True).render(titulo, True, TEXTO if abierto else TENUE), (fila.x + 22, fila.y + 28))
-            if abierto:
-                for k in range(3):
-                    estrella(s, (fila.right - 74 + k * 24, fila.y + 28), 9, AMBAR if k < ganadas else LINEA, k < ganadas)
-            else:
-                candado = pygame.Rect(fila.right - 40, fila.y + 27, 16, 12)
-                pygame.draw.rect(s, TENUE, candado, border_radius=3)
-                pygame.draw.arc(s, TENUE, (candado.x + 3, candado.y - 9, 10, 16), 0, math.pi, 2)
-            y += 60
-
-
-AZUL_SUAVE = (91, 157, 251)

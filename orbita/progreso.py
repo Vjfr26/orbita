@@ -60,6 +60,7 @@ class Progreso:
     logros: list[str] = field(default_factory=list)
     practica: dict = field(default_factory=dict)
     ruta: Path | None = None
+    ajustes: dict = field(default_factory=dict)
 
     @classmethod
     def cargar(cls, ruta: Path | None = None) -> "Progreso":
@@ -68,15 +69,30 @@ class Progreso:
             d = json.loads(ruta.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             d = {}
-        return cls(d.get("xp", 0), d.get("tickets", {}), d.get("racha", 0), d.get("ultimo_dia", ""), d.get("logros", []),
-                   d.get("practica", {}), ruta)
+        if not isinstance(d, dict):
+            d = {}
+
+        def campo(nombre: str, tipo: type, defecto):
+            valor = d.get(nombre, defecto)
+            return valor if isinstance(valor, tipo) and not (tipo is int and isinstance(valor, bool)) else defecto
+
+        tickets = {k: v for k, v in campo("tickets", dict, {}).items() if isinstance(v, dict)}
+        practica = campo("practica", dict, {})
+        if not isinstance(practica.get("ejercicios", {}), dict):
+            practica["ejercicios"] = {}
+        practica["ejercicios"] = {k: v for k, v in practica.get("ejercicios", {}).items() if isinstance(v, dict)}
+        if not isinstance(practica.get("historial", []), list):
+            practica["historial"] = []
+        logros = [x for x in campo("logros", list, []) if isinstance(x, str)]
+        return cls(max(0, campo("xp", int, 0)), tickets, max(0, campo("racha", int, 0)), campo("ultimo_dia", str, ""), logros,
+                   practica, ruta, campo("ajustes", dict, {}))
 
     def guardar(self) -> None:
         assert self.ruta
         self.ruta.parent.mkdir(parents=True, exist_ok=True)
         temporal = self.ruta.with_suffix(".tmp")
         datos = {"xp": self.xp, "tickets": self.tickets, "racha": self.racha, "ultimo_dia": self.ultimo_dia, "logros": self.logros,
-                 "practica": self.practica}
+                 "practica": self.practica, "ajustes": self.ajustes}
         temporal.write_text(json.dumps(datos, ensure_ascii=False, indent=1), encoding="utf-8")
         temporal.replace(self.ruta)
 
@@ -187,3 +203,15 @@ def estrellas_de(resultado, segundos: float, minutos: int) -> int:
     if not resultado.ocultas_bien:
         return 1
     return 3 if segundos <= minutos * 60 else 2
+
+
+ESCUDO = 100
+
+
+def estrellas_combate(resultado, escudo: int) -> int:
+    """Una por las pruebas visibles, otra por las ocultas y la tercera si el escudo de la estación aguantó."""
+    if not resultado.visibles_bien:
+        return 0
+    if not resultado.ocultas_bien:
+        return 1
+    return 3 if escudo > 0 else 2

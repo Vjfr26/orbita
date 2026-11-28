@@ -4,6 +4,8 @@ Juego para aprender y practicar Python arreglando tickets de una estación espac
 
 Diez sectores de ocho tickets, de lo básico a un proyecto completo, y un modo práctica (tecla P) con reto del día, ejercicios generados y repasos.
 
+Cada prueba que falla es un bicho en la sala; al guardar, el robot dispara. El último ticket de cada sector es su jefe: cada prueba es un trozo de su barra de vida, y se enfada al perder un tercio. La estación es un mapa que el robot recorre de sala en sala (flechas o clic). La música se compone al arrancar; la M la quita (Ctrl+M dentro de una sala).
+
 ## Arrancar
 
 ```
@@ -22,7 +24,7 @@ Las pistas las da Luna si su motor está encendido en `http://127.0.0.1:8090` (s
 ./empaquetar/construir.sh
 ```
 
-Deja en `dist/` un AppImage, que se abre con doble clic, y un `.deb` (`sudo apt install ./dist/orbita_1.0.0_amd64.deb`). Los dos llevan su propio Python 3.11.
+Deja en `dist/` un AppImage, que se abre con doble clic, y un `.deb` (`sudo apt install ./dist/orbita_2.0.0_amd64.deb`). Los dos llevan su propio Python 3.11.
 
 ## Pruebas
 

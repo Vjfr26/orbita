@@ -2,6 +2,7 @@ import os
 import re
 import resource
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -84,6 +85,20 @@ def _limites() -> None:
     resource.setrlimit(resource.RLIMIT_FSIZE, (20_000_000, 20_000_000))
 
 
+def _rematar(proceso: subprocess.Popen) -> None:
+    """Mata todo su grupo: si el código del jugador lanzó otros procesos, que no se queden sueltos."""
+    try:
+        os.killpg(proceso.pid, signal.SIGKILL)
+    except (ProcessLookupError, PermissionError):
+        pass
+    if proceso.poll() is None:
+        proceso.kill()
+    try:
+        proceso.communicate(timeout=2)
+    except (subprocess.TimeoutExpired, ValueError, OSError):
+        pass
+
+
 _SOBRA = ("Use -v", "Omitting ", "Full diff", "...Full output truncated", "? ")
 
 
@@ -145,11 +160,16 @@ def correr_pytest(carpeta: Path, ocultos: set[str], segundos: int | None = None)
     orden = [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "--tb=short", "-c", str(carpeta / "pytest.ini"),
              "--rootdir", str(carpeta), f"--junitxml={junit}", str(carpeta)]
     inicio = time.monotonic()
+    proceso = subprocess.Popen(orden, cwd=carpeta, env=entorno, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                               preexec_fn=_limites, start_new_session=True)
     try:
-        p = subprocess.run(orden, cwd=carpeta, env=entorno, capture_output=True, text=True, timeout=segundos,
-                           preexec_fn=_limites, start_new_session=True)
+        salida, errores = proceso.communicate(timeout=segundos)
     except subprocess.TimeoutExpired:
+        _rematar(proceso)
         return Resultado(problema=f"Las pruebas no han terminado en {segundos} s: ¿hay un bucle que no acaba?", segundos=segundos)
+    finally:
+        _rematar(proceso)
+    p = subprocess.CompletedProcess(orden, proceso.returncode, salida, errores)
     resultado = Resultado(salida=(p.stdout + p.stderr)[-6000:], segundos=time.monotonic() - inicio)
     if p.returncode < 0:
         resultado.problema = f"Las pruebas no han terminado en {segundos} s: ¿hay un bucle que no acaba o algo que gasta demasiada memoria?"

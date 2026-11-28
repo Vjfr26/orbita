@@ -58,9 +58,15 @@ def partir(texto: str, tipo: pygame.font.Font, ancho: int) -> list[str]:
 
 
 @cache
-def parrafo(texto: str, tamano: int, ancho: int, color: tuple, color_codigo: tuple, alto_linea: int) -> pygame.Surface:
+def parrafo(texto: str, tamano: int, ancho: int, color: tuple, color_codigo: tuple, alto_linea: int,
+            familia: str = "sistema") -> pygame.Surface:
     """Texto partido en líneas; lo que va entre `comillas invertidas` sale como código."""
-    normal, mono = fuente(tamano), fuente(tamano - 1, False, True)
+    if familia == "pixel":
+        from .pixel import letra
+
+        normal, mono = letra(tamano), fuente(tamano - 3, False, True)
+    else:
+        normal, mono = fuente(tamano), fuente(tamano - 1, False, True)
     hueco = normal.size(" ")[0]
     lineas: list[list[tuple[str, bool, int]]] = [[]]
     x = 0
@@ -88,7 +94,8 @@ def parrafo(texto: str, tamano: int, ancho: int, color: tuple, color_codigo: tup
     for fila, linea in enumerate(lineas):
         for palabra, es_codigo, px in linea:
             tipo = mono if es_codigo else normal
-            capa.blit(tipo.render(palabra, True, color_codigo if es_codigo else color), (px, fila * alto_linea + (1 if es_codigo else 0)))
+            capa.blit(tipo.render(palabra, familia != "pixel" or es_codigo, color_codigo if es_codigo else color),
+                      (px, fila * alto_linea + (1 if es_codigo else 0) + (2 if es_codigo and familia == "pixel" else 0)))
     return capa
 
 

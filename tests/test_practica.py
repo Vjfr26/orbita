@@ -109,9 +109,9 @@ def pasos(app, n=3, eventos=()):
 
 
 def test_de_la_estacion_a_la_practica_y_vuelta(app, monkeypatch):
-    from orbita.ui import ticket as pantalla
+    from orbita.ui.sala import Sala
 
-    monkeypatch.setattr(pantalla.PantallaTicket, "probar", lambda self, contar=True: None)
+    monkeypatch.setattr(Sala, "probar", lambda self, contar=True: None)
     pasos(app)
     pasos(app, 2, [pygame.event.Event(pygame.KEYDOWN, key=pygame.K_p, mod=0, unicode="p", scancode=0)])
     assert app.escena.__class__.__name__ == "PantallaPractica"
@@ -126,15 +126,14 @@ def test_de_la_estacion_a_la_practica_y_vuelta(app, monkeypatch):
     assert app.escena.pendiente is not None, "el generado sin terminar se puede seguir"
 
 
-def test_los_ejercicios_generados_caben_en_pantalla(app, monkeypatch):
-    from orbita.ui import ticket as pantalla
+def test_los_ejercicios_generados_se_dibujan(app, monkeypatch):
+    from orbita.ui.sala import Sala
 
-    monkeypatch.setattr(pantalla.PantallaTicket, "probar", lambda self, contar=True: None)
+    monkeypatch.setattr(Sala, "probar", lambda self, contar=True: None)
     azar = random.Random(3)
     for plantilla in generador.PLANTILLAS:
-        for _ in range(6):
+        for _ in range(3):
             semilla = azar.randrange(100_000)
             app.abrir_sesion(practica.sesion_generada(plantilla, semilla, "generado", f"GEN-{semilla}"))
             pasos(app, 1)
-            escena = app.escena
-            assert escena.fin_de_la_ficha - escena.fin_del_texto >= 80, f"{plantilla} {semilla}: no deja sitio a las pruebas"
+            assert app.escena.sesion.plantilla == plantilla

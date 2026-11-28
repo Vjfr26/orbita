@@ -1,6 +1,6 @@
 [project]
 name = "orbita"
-version = "1.0.0"
+version = "2.0.0"
 description = "Órbita: aprender y practicar Python arreglando una estación espacial a base de tickets y pruebas"
 requires-python = ">=3.11"
 dependencies = ["pygame-ce>=2.5", "pytest>=8"]
@@ -16,7 +16,7 @@ build-backend = "setuptools.build_meta"
 packages = { find = { include = ["orbita*"] } }
 
 [tool.setuptools.package-data]
-orbita = ["misiones/**/*", "recursos/*"]
+orbita = ["misiones/**/*", "recursos/**/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

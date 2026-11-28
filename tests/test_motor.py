@@ -133,3 +133,52 @@ def test_los_avisos_de_pytest_salen_en_espanol(mi_espacio):
     saludo = pruebas.ejecutar(SALUDO, espacio.preparar(SALUDO))
     mensaje = saludo.primer_fallo.mensaje
     assert "esperaba: Hola, Ana!" in mensaje and "sale:     Hola, !" in mensaje
+
+
+def test_lo_que_lance_tu_codigo_no_se_queda_vivo(tmp_path):
+    import os
+    import time
+
+    marca = tmp_path / "pid"
+    (tmp_path / "test_lanza.py").write_text(
+        "import subprocess\n"
+        "def test_lanza():\n"
+        f"    p = subprocess.Popen(['sleep', '60'])\n"
+        f"    open({str(marca)!r}, 'w').write(str(p.pid))\n",
+        encoding="utf-8",
+    )
+    r = pruebas.correr_pytest(tmp_path, set())
+    assert [p.estado for p in r.pruebas] == ["bien"]
+    pid = int(marca.read_text())
+    time.sleep(0.2)
+    try:
+        os.kill(pid, 0)
+        vivo = open(f"/proc/{pid}/stat").read().split()[2] != "Z"
+    except (ProcessLookupError, FileNotFoundError):
+        vivo = False
+    assert not vivo, "el sleep que lanzó la prueba sigue corriendo"
+
+
+def test_un_progreso_estropeado_no_tumba_el_juego(tmp_path):
+    import json
+
+    ruta = tmp_path / "progreso.json"
+    for contenido in ("[]", '{"xp": "mucho", "tickets": [], "logros": {"a": 1}, "practica": {"ejercicios": []}}',
+                      '{"xp": true, "tickets": {"ORB-101": 3}, "ajustes": "no"}', "no es json"):
+        ruta.write_text(contenido, encoding="utf-8")
+        p = Progreso.cargar(ruta)
+        assert p.xp == 0 and p.tickets == {} and p.logros == [] and p.ajustes == {} and p.ejercicios == {}
+        p.guardar()
+        assert json.loads(ruta.read_text())["xp"] == 0
+
+
+def test_un_ejercicio_guardado_con_nombre_raro_no_se_monta(tmp_path, monkeypatch):
+    from orbita import practica
+
+    monkeypatch.setenv("ORBITA_GENERADOS", str(tmp_path / "gen"))
+    plantilla = next(iter(practica.generador.PLANTILLAS))
+    for ident in ("../../fuera", "DIA-..", "GEN-1/../../x", "", "OTRO-1"):
+        assert practica.reabrir(ident, {"modo": "generado", "plantilla": plantilla, "semilla": 1}, cargar_sectores()) is None
+    assert practica.reabrir("GEN-12345", {"modo": "generado", "plantilla": plantilla, "semilla": "1"}, cargar_sectores()) is None
+    assert practica.reabrir("GEN-12345", {"modo": "generado", "plantilla": plantilla, "semilla": 12345}, cargar_sectores()) is not None
+    assert not (tmp_path / "fuera").exists()

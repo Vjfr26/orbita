@@ -1,11 +1,14 @@
+import os
 from pathlib import Path
 
 import pygame
 
 from ..contenido import Sector, Ticket, cargar_sectores
+from ..musica import Musica
 from ..progreso import Progreso
 from ..sonido import Sonidos
 from .efectos import Avisos, Cielo, Particulas, Toasts
+from . import pixel as px
 from .estacion import Estacion
 from .tema import ALTO, ANCHO, FONDO, fuente, parrafo
 
@@ -18,6 +21,8 @@ class App:
         pygame.init()
         fuente.cache_clear()
         parrafo.cache_clear()
+        px.letra.cache_clear()
+        px.retrato.cache_clear()
         pygame.display.set_caption("Órbita")
         try:
             self.pantalla = pygame.display.set_mode((ANCHO, ALTO), pygame.SCALED | pygame.RESIZABLE)
@@ -33,9 +38,13 @@ class App:
         except (pygame.error, FileNotFoundError):
             self.avatar_luna = None
         self.reloj = pygame.time.Clock()
+        pygame.key.set_repeat(380, 32)
+        pygame.key.start_text_input()
         self.sectores = sectores or cargar_sectores()
         self.progreso = progreso or Progreso.cargar()
         self.sonidos = Sonidos()
+        # Con el audio de mentira (las pruebas) no se compone: no se oiría
+        self.musica = Musica(self.progreso.ajustes.get("musica", True), generar=os.environ.get("SDL_AUDIODRIVER") != "dummy")
         self.cielo, self.particulas, self.avisos, self.toasts = Cielo(), Particulas(), Avisos(), Toasts()
         self.xp_mostrada = float(self.progreso.xp)
         self.escena = Estacion(self)
@@ -60,15 +69,15 @@ class App:
         return sector.tickets[i + 1] if i + 1 < len(sector.tickets) else None
 
     def abrir_ticket(self, ticket: Ticket) -> None:
-        from .ticket import PantallaTicket
+        from .sala import Sala
 
-        self.ir(PantallaTicket(self, ticket, self.sector_de(ticket)))
+        self.ir(Sala(self, ticket, self.sector_de(ticket)))
 
     def abrir_sesion(self, sesion) -> None:
-        from .ticket import PantallaTicket
+        from .sala import Sala
 
         self.progreso.guardar_sesion(sesion)
-        self.ir(PantallaTicket(self, sesion.ticket, None, sesion))
+        self.ir(Sala(self, sesion.ticket, None, sesion))
 
     def ir_a_practica(self) -> None:
         from .practica import PantallaPractica
@@ -79,9 +88,12 @@ class App:
         for e in eventos:
             if e.type == pygame.QUIT:
                 self.seguir = False
+            elif self._tecla_musica(e):
+                self.alternar_musica()
             else:
                 self.escena.evento(e)
         self.escena.actualizar(dt)
+        self.musica.poner(getattr(self.escena, "tema_musica", "estacion"))
         self.xp_mostrada += (self.progreso.xp - self.xp_mostrada) * min(1.0, dt * 3)
         self.pantalla.fill(FONDO)
         self.cielo.dibujar(self.pantalla, dt)
@@ -90,6 +102,18 @@ class App:
         self.avisos.dibujar(self.pantalla, dt)
         self.toasts.dibujar(self.pantalla, dt)
         pygame.display.flip()
+
+    def _tecla_musica(self, e: pygame.event.Event) -> bool:
+        """M quita o pone la música; en una sala, donde se escribe código, Ctrl+M."""
+        if e.type != pygame.KEYDOWN or e.key != pygame.K_m:
+            return False
+        return bool(e.mod & pygame.KMOD_CTRL) or not getattr(self.escena, "escribe", False)
+
+    def alternar_musica(self) -> None:
+        activa = self.musica.alternar()
+        self.progreso.ajustes["musica"] = activa
+        self.progreso.guardar()
+        self.toasts.mostrar("Música", "Suena otra vez" if activa else "En silencio", px.AGUA if activa else px.GRIS)
 
     def correr(self) -> None:
         while self.seguir:

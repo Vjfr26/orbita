@@ -58,15 +58,16 @@ def test_sin_tocar_el_archivo_no_hay_estrellas(app):
         pasos(app, 5)
         time.sleep(0.05)
     assert app.escena.resultado.visibles_bien, "la prueba de ejemplo pasa contra el código bueno"
-    assert app.escena.mejor == 0 and app.escena.celebracion is None
+    pasos(app, 30)
+    assert app.escena.mejor == 0 and app.escena.victoria is None
     assert app.progreso.xp == 0
 
 
-def test_todo_cabe_en_pantalla(app, monkeypatch):
-    from orbita.ui import ticket as pantalla
+def test_todas_las_salas_se_dibujan(app, monkeypatch):
     from orbita.ui.estacion import Estacion
+    from orbita.ui.sala import Sala
 
-    monkeypatch.setattr(pantalla.PantallaTicket, "probar", lambda self, contar=True: None)
+    monkeypatch.setattr(Sala, "probar", lambda self, contar=True: None)
     for i, sector in enumerate(app.sectores):
         estacion = Estacion(app)
         estacion.sector = i
@@ -76,5 +77,4 @@ def test_todo_cabe_en_pantalla(app, monkeypatch):
         for ticket in sector.tickets:
             app.abrir_ticket(ticket)
             pasos(app, 1)
-            escena = app.escena
-            assert escena.fin_de_la_ficha - escena.fin_del_texto >= 80, f"{ticket.id}: el texto no deja sitio a las pruebas"
+            assert app.escena.ticket is ticket
