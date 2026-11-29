@@ -1,0 +1,20 @@
+id = "ACA-305"
+orden = 17
+bloque = 3
+titulo = "Sumar en bucle"
+tipo = "bug"
+prioridad = "baja"
+archivo = "carga.py"
+xp = 20
+minutos = 7
+conceptos = ["acumular", "for", "if"]
+descripcion = "Suma los pesos de la lista cajas con un for y escribe Peso total: X kilos. Si el total pasa de 100, escribe además ¡Demasiado peso!"
+criterios = ["Suma todas las cajas", "Si pasa de 100, escribe ¡Demasiado peso! después del total", "Con 100 justos no avisa"]
+pista_inicial = "total = peso se queda con la última caja; para ir sumando, total += peso."
+entrada = ""
+reto = "La nave de carga lleva cajas de distintos pesos. Suma todos los pesos y avisa si pasan del máximo de 100 kilos."
+pasos = [
+  ["Para sumar los números de una lista, empieza con una caja a cero, total = 0, y en cada vuelta del for súmale el número: total += peso.", "editor"],
+  ["Al acabar el bucle, la caja tiene la suma de todos. El print del resultado va fuera del for, sin sangría, para que salga una vez.", "editor"],
+  ["Lo mismo sirve para contar: cuantos = 0 y, en cada vuelta que te interese, cuantos += 1.", "editor"],
+]

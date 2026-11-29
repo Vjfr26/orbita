@@ -17,6 +17,7 @@ LOGROS = {
     "a_la_primera": "A la primera",
     "racha_3": "Tres días seguidos",
     "sector_completo": "Sector completo",
+    "academia_completa": "Academia terminada",
     "cazamutantes": "Cazamutantes",
     "reto_del_dia": "Reto del día",
     "racha_7": "Una semana seguida",
@@ -169,7 +170,8 @@ class Progreso:
 
         def extra(logro) -> None:
             if sector:
-                logro("sector_completo", all(self.estrellas(t) > 0 for t in sector.tickets))
+                completo = all(self.estrellas(t) > 0 for t in sector.tickets)
+                logro("academia_completa" if sector.numero < 0 else "sector_completo", completo)
 
         return self._premiar(ticket, estrellas, segundos, ejecuciones, ticket.xp, hoy, extra)
 

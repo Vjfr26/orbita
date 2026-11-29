@@ -1,0 +1,20 @@
+id = "ACA-403"
+orden = 21
+bloque = 4
+titulo = "Devolver: return"
+tipo = "bug"
+prioridad = "baja"
+archivo = "grados.py"
+xp = 25
+minutos = 7
+conceptos = ["return"]
+descripcion = "La función a_fahrenheit(celsius) tiene que DEVOLVER celsius * 9 / 5 + 32 con return, no escribirlo con print."
+criterios = ["a_fahrenheit(0) devuelve 32", "a_fahrenheit(100) devuelve 212", "Devuelve el resultado con return"]
+pista_inicial = "Cambia el print por return."
+entrada = ""
+reto = "El ordenador de a bordo pasa grados a Fahrenheit, pero los escribe en vez de devolverlos, y así no se pueden usar. Arréglalo con return."
+pasos = [
+  ["Una función también puede calcular algo y devolverlo con return. El valor sale de la función y lo puedes guardar: total = doble(4).", "editor"],
+  ["No es lo mismo que print: print sólo lo enseña en la consola; return lo devuelve para que el programa lo siga usando.", "editor"],
+  ["Cuando Python llega a un return, la función termina ahí. Lo que haya debajo ya no se hace.", "editor"],
+]

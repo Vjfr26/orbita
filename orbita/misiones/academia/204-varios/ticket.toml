@@ -1,0 +1,20 @@
+id = "ACA-204"
+orden = 10
+bloque = 2
+titulo = "Varios caminos"
+tipo = "tarea"
+prioridad = "baja"
+archivo = "bateria.py"
+xp = 20
+minutos = 7
+conceptos = ["elif", "else"]
+descripcion = "Con la variable carga (de 0 a 100): con 80 o más escribe Llena; de 20 a 79, Media; con menos de 20, Baja."
+criterios = ["80 o más: Llena", "De 20 a 79: Media", "Menos de 20: Baja"]
+pista_inicial = "if carga >= 80: ... elif carga >= 20: ... else: ..."
+entrada = ""
+reto = "El indicador de batería tiene que decir si está llena, a medias o baja, según el porcentaje de carga."
+pasos = [
+  ["Si hay más de dos casos, usa elif, que es «si no, si…». Python mira las condiciones en orden y hace sólo la primera que se cumpla.", "editor"],
+  ["El else del final recoge todo lo que no cumplió ninguna. No es obligatorio, pero suele venir bien.", "editor"],
+  ["El orden importa: si primero preguntas «¿más de 20?» y luego «¿más de 80?», la segunda nunca llegará a cumplirse.", "editor"],
+]

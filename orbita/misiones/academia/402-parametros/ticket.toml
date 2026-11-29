@@ -1,0 +1,19 @@
+id = "ACA-402"
+orden = 20
+bloque = 4
+titulo = "Darle datos"
+tipo = "bug"
+prioridad = "baja"
+archivo = "carteles.py"
+xp = 25
+minutos = 6
+conceptos = ["parámetros"]
+descripcion = "Crea la función cartel(nombre, numero), que escribe: Camarote NUMERO: NOMBRE. Por ejemplo, cartel(\"Ana\", 3) escribe Camarote 3: Ana."
+criterios = ["cartel(\"Ana\", 3) escribe Camarote 3: Ana", "Sirve para cualquier nombre y número"]
+pista_inicial = "def cartel(nombre, numero): y dentro, un print con un f-string."
+entrada = ""
+reto = "Cada camarote necesita un cartel con su número y el nombre de quien duerme ahí. Haz una función que lo escriba."
+pasos = [
+  ["Las funciones pueden recibir datos entre los paréntesis: def saludar(nombre):. nombre es un parámetro, una variable que sólo existe dentro.", "editor"],
+  ["Al llamarla le das el valor: saludar(\"Ana\") hace lo de dentro con nombre valiendo Ana. Puede haber varios, separados por comas.", "editor"],
+]

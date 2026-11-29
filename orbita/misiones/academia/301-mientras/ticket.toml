@@ -1,0 +1,20 @@
+id = "ACA-301"
+orden = 13
+bloque = 3
+titulo = "Mientras: while"
+tipo = "bug"
+prioridad = "baja"
+archivo = "cuenta_atras.py"
+xp = 20
+minutos = 6
+conceptos = ["while", "+=", "-="]
+descripcion = "Con el while que ya hay, escribe los números de 10 a 1, uno por línea, y al final ¡Despegue!"
+criterios = ["Del 10 al 1, de uno en uno", "Al final, ¡Despegue!", "Con while, sin escribir diez print"]
+pista_inicial = "Mira cuánto se le quita a cuenta en cada vuelta."
+entrada = ""
+reto = "Alguien ha hecho la cuenta atrás de dos en dos. Arréglala: de 10 hasta 1, de uno en uno, y luego ¡Despegue!"
+pasos = [
+  ["while repite lo de dentro mientras la condición se cumpla. En cada vuelta, Python vuelve a mirar la condición.", "editor"],
+  ["Dentro tiene que cambiar algo para que, alguna vez, la condición deje de cumplirse. Si no, el bucle no acaba nunca.", "editor"],
+  ["cuenta = cuenta - 1 le quita 1 a la caja. Se puede escribir más corto: cuenta -= 1. Y para sumar, cuenta += 1.", "editor"],
+]

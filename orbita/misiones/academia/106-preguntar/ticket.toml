@@ -1,0 +1,20 @@
+id = "ACA-106"
+orden = 6
+bloque = 1
+titulo = "Preguntar"
+tipo = "bug"
+prioridad = "baja"
+archivo = "esclusa.py"
+xp = 20
+minutos = 8
+conceptos = ["input", "int"]
+descripcion = "Pregunta con input() cuántas personas salen y cuántos minutos, conviértelo con int() y escribe: Hacen falta X litros (personas × minutos × 2)."
+criterios = ["Las dos respuestas se convierten con int()", "Con 3 personas y 10 minutos escribe: Hacen falta 60 litros"]
+pista_inicial = "int(input(\"...\")) pregunta y convierte a la vez."
+entrada = "Ana\n12\n"
+reto = "La esclusa pregunta cuántas personas salen y cuántos minutos. Cada persona gasta 2 litros de oxígeno por minuto: calcula cuánto hace falta."
+pasos = [
+  ["input() hace una pregunta y espera a que alguien escriba. nombre = input(\"¿Cómo te llamas? \") guarda lo que contesten.", "editor"],
+  ["Lo que llega de input() siempre es un texto, aunque escriban un número. Para hacer cuentas, conviértelo con int(): int(\"5\") es 5.", "editor"],
+  ["En el ejemplo, el juego contesta por ti: escribe Ana y luego 12, como si lo tecleara alguien.", "consola"],
+]

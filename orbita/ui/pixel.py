@@ -311,7 +311,7 @@ PARED = {
     "hangar": (GRAFITO, MARINO), "invernadero": ((38, 70, 72), VERDEAZUL), "taller": ((70, 44, 60), PURPURA),
     "almacen": ((64, 58, 70), GRAFITO), "comunicaciones": ((30, 40, 82), MARINO), "laboratorio": ((44, 66, 104), AZUL),
     "cuarentena": ((60, 34, 52), PURPURA), "oscuridad": ((30, 32, 48), K), "reactor": ((48, 22, 40), PURPURA),
-    "exterior": ((12, 14, 30), K),
+    "exterior": ((12, 14, 30), K), "academia": ((46, 66, 92), (34, 50, 74)),
 }
 
 
@@ -428,6 +428,30 @@ def _fondo_fijo(escenario: str = "hangar") -> pygame.Surface:
             pygame.draw.rect(s, K, (x + 10, 10, 6, 40))
             pygame.draw.rect(s, GRAFITO, (x + 11, 10, 4, 40))
         pygame.draw.line(s, GRIS, (0, 30), (ANCHO_SALA, 30), 2)
+    elif escenario == "academia":
+        # La pizarra, con código escrito a tiza
+        pygame.draw.rect(s, K, (79, 8, 162, 34))
+        pygame.draw.rect(s, (120, 80, 60), (80, 9, 160, 32))
+        pygame.draw.rect(s, (30, 64, 52), (83, 12, 154, 26))
+        for fila, trozos in enumerate(((5, 1, 6, 1, 4), (3, 1, 9, 2), (5, 1, 4, 1, 7, 1, 3))):
+            x = 90 + (8 if fila == 1 else 0)
+            for k, largo in enumerate(trozos):
+                if k % 2 == 0:
+                    pygame.draw.line(s, (220, 228, 220) if fila != 1 else AGUA, (x, 17 + fila * 7), (x + largo * 3, 17 + fila * 7))
+                x += largo * 3 + 2
+        pygame.draw.rect(s, (90, 60, 46), (90, 41, 140, 2))
+        pygame.draw.line(s, BLANCO, (100, 40), (104, 40))
+        # Carteles a la izquierda y dianas de práctica a la derecha
+        for x, color in ((14, CELESTE), (42, LIMA)):
+            pygame.draw.rect(s, K, (x - 1, 12, 20, 24))
+            pygame.draw.rect(s, (230, 226, 210), (x, 13, 18, 22))
+            pygame.draw.rect(s, color, (x + 3, 16, 12, 6))
+            for k in range(3):
+                pygame.draw.line(s, GRIS, (x + 3, 26 + k * 3), (x + 14 - k * 2, 26 + k * 3))
+        for x in (262, 296):
+            pygame.draw.line(s, GRAFITO, (x, 30), (x, 50), 2)
+            for r, color in ((9, K), (8, BLANCO), (6, ROJO), (4, BLANCO), (2, ROJO)):
+                pygame.draw.circle(s, color, (x, 24), r)
     elif escenario == "reactor":
         for x in range(0, ANCHO_SALA, 26):
             pygame.draw.rect(s, K, (x + 4, 40, 12, 10))
@@ -510,6 +534,8 @@ def sala(t: float, alerta: float = 0.0, escenario: str = "hangar") -> pygame.Sur
         pygame.draw.rect(s, AMARILLO, (150, 6, 20, 2))
     elif escenario == "cuarentena":
         alerta = max(alerta, 0.35)
+    elif escenario == "academia" and int(t * 2) % 2:
+        pygame.draw.rect(s, (220, 228, 220), (178, 29, 3, 5))
     for i, x in enumerate(range(16, ANCHO_SALA, 64)):
         if escenario in ("oscuridad", "exterior"):
             break

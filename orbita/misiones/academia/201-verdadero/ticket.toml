@@ -1,0 +1,20 @@
+id = "ACA-201"
+orden = 7
+bloque = 2
+titulo = "Sí o no"
+tipo = "tarea"
+prioridad = "baja"
+archivo = "alarma.py"
+xp = 20
+minutos = 5
+conceptos = ["True y False", "comparaciones"]
+descripcion = "Guarda en la variable alarma la respuesta a «¿temperatura es mayor que 30?» y escribe alarma."
+criterios = ["Con 35 grados escribe True", "Con 30 grados o menos escribe False"]
+pista_inicial = "alarma = temperatura > 30"
+entrada = ""
+reto = "La alarma de temperatura tiene que saber si hace demasiado calor. Guarda en alarma si la temperatura pasa de 30, y escríbelo."
+pasos = [
+  ["Para decidir, los programas hacen preguntas de sí o no. Python contesta True (verdadero) o False (falso).", "editor"],
+  ["Se pregunta comparando: > mayor que, < menor que, >= mayor o igual, <= menor o igual, == igual y != distinto.", "editor"],
+  ["Ojo: para comparar se usan dos iguales, ==. Uno solo, =, es para guardar en una variable.", "editor"],
+]

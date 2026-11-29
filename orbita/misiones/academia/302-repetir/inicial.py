@@ -1,0 +1,3 @@
+# De la 1 a la 8: Puerta 1, Puerta 2...
+for numero in range(8):
+    print(f"Puerta {numero}")

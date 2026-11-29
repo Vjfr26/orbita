@@ -1,0 +1,20 @@
+id = "ACA-104"
+orden = 4
+bloque = 1
+titulo = "Variables"
+tipo = "tarea"
+prioridad = "baja"
+archivo = "raciones.py"
+xp = 20
+minutos = 6
+conceptos = ["variables", "="]
+descripcion = "Crea la variable raciones_por_persona con un 3 y escribe el total de raciones del día: tripulantes por raciones_por_persona."
+criterios = ["Existe la variable raciones_por_persona y vale 3", "La consola dice 18", "Si tripulantes cambia a 10, el total cambia solo: 30"]
+pista_inicial = "raciones_por_persona = 3, y en el print, la multiplicación de las dos variables."
+entrada = ""
+reto = "Hay que repartir la comida: cada tripulante come 3 raciones al día. Guárdalo en una variable y escribe cuántas raciones hacen falta."
+pasos = [
+  ["Una variable es una caja con nombre donde guardas un valor para usarlo después. tripulantes = 6 guarda un 6 en la caja tripulantes.", "editor"],
+  ["El = no significa «es igual», como en matemáticas: significa «guarda esto aquí». Lo de la derecha se guarda en el nombre de la izquierda.", "editor"],
+  ["Luego usas el nombre en vez del valor: print(tripulantes * 2) escribe 12. Si cambias lo de la caja, cambia todo lo que la usa.", "editor"],
+]

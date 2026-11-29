@@ -1,0 +1,20 @@
+id = "ACA-102"
+orden = 2
+bloque = 1
+titulo = "Paso a paso"
+tipo = "bug"
+prioridad = "baja"
+archivo = "despegue.py"
+xp = 20
+minutos = 5
+conceptos = ["orden", "números", "comentarios"]
+descripcion = "La cuenta atrás tiene que salir así, una cosa por línea: 3, 2, 1 y ¡Despegue!"
+criterios = ["Primero 3, luego 2 y luego 1", "Al final, ¡Despegue!, con sus dos signos"]
+pista_inicial = "No hace falta escribir nada nuevo: sólo cambiar el orden de las líneas."
+entrada = ""
+reto = "La cuenta atrás del despegue sale desordenada. Cambia las líneas de sitio para que diga 3, 2, 1 y ¡Despegue!"
+pasos = [
+  ["Python lee el programa de arriba abajo. Si pones tres print, salen tres líneas, en el mismo orden en que las escribiste.", "editor"],
+  ["Los números se escriben sin comillas: print(3) escribe 3. Sólo los textos llevan comillas.", "editor"],
+  ["Las líneas que empiezan por # son comentarios: notas para las personas. Python se las salta.", "editor"],
+]

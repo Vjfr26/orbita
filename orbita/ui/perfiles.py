@@ -27,6 +27,9 @@ PERFILES = {
     10: Perfil(10, "exterior", "Batalla fuera de la estación", "mezcla", 28, 10),
 }
 
+# En la Academia los bichos son pequeños y apenas hacen daño: se aprende sin miedo al escudo
+ACADEMIA = Perfil(-1, "academia", "Entrenamiento en la Academia", "escupir", 10, 2)
+
 # Fuera de la estación cada bicho trae una habilidad distinta
 MEZCLA = ["enjambre", "coraza", "saltar", "laser", "dividir", "mutar", "rapido"]
 
@@ -46,6 +49,8 @@ def perfil_de(sector: int, tema: str = "", sectores=()) -> Perfil:
     """El de su sector; en práctica, el del sector de su tema."""
     if sector in PERFILES:
         return PERFILES[sector]
+    if sector == ACADEMIA.sector:
+        return ACADEMIA
     for s in sectores:
         if s.nombre == tema and s.numero in PERFILES:
             return PERFILES[s.numero]

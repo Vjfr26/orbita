@@ -45,7 +45,7 @@ def test_un_ticket_cerrado_no_se_abre_desde_la_lista(app):
 def test_intro_abre_el_siguiente_pendiente(app):
     pasos(app)
     pasos(app, 2, [pygame.event.Event(pygame.KEYDOWN, key=pygame.K_RETURN, mod=0, unicode="\r", scancode=0)])
-    assert app.escena.ticket.id == "ORB-101"
+    assert app.escena.ticket.id == "ACA-101", "quien empieza de cero, por la primera lección"
 
 
 def test_sin_tocar_el_archivo_no_hay_estrellas(app):

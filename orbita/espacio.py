@@ -1,7 +1,7 @@
 import os
 from pathlib import Path
 
-from .contenido import Ticket
+from .contenido import ACADEMIA, Ticket
 
 
 def raiz() -> Path:
@@ -11,6 +11,8 @@ def raiz() -> Path:
 def carpeta(ticket: Ticket) -> Path:
     if ticket.sector == 0:
         return raiz() / "practica" / ticket.id
+    if ticket.sector == ACADEMIA:
+        return raiz() / "academia" / ticket.id
     return raiz() / f"sector-{ticket.sector}" / ticket.id
 
 
@@ -36,7 +38,18 @@ def preparar(ticket: Ticket) -> Path:
         if not (destino / ticket.archivo).exists():
             (destino / ticket.archivo).write_text(ticket.leer("inicial.py"), encoding="utf-8")
         (destino / ticket.archivo_de_pruebas).write_text(ticket.leer("test_visibles.py"), encoding="utf-8")
+    if (ticket.carpeta / "ejemplo.py").is_file() and not (destino / "ejemplo.py").exists():
+        (destino / "ejemplo.py").write_text(ticket.leer("ejemplo.py"), encoding="utf-8")
     return destino
+
+
+def ejemplo(ticket: Ticket) -> Path:
+    """El ejemplo de una lección de la Academia, que se puede cambiar y ejecutar."""
+    return carpeta(ticket) / "ejemplo.py"
+
+
+def reiniciar_ejemplo(ticket: Ticket) -> None:
+    ejemplo(ticket).write_text(ticket.leer("ejemplo.py"), encoding="utf-8")
 
 
 def reiniciar(ticket: Ticket) -> None:

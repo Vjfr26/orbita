@@ -1,0 +1,20 @@
+id = "ACA-401"
+orden = 19
+bloque = 4
+titulo = "Crear funciones"
+tipo = "tarea"
+prioridad = "baja"
+archivo = "evacuacion.py"
+xp = 25
+minutos = 6
+conceptos = ["def", "funciones"]
+descripcion = "Crea la función evacuar(), que escribe ¡Evacuación! y luego A la nave de rescate. Después llámala dos veces."
+criterios = ["Existe la función evacuar", "Al llamarla escribe las dos líneas", "El programa la llama dos veces"]
+pista_inicial = "def evacuar(): y debajo, con 4 espacios, los dos print. Luego, sin sangría, evacuar() dos veces."
+entrada = ""
+reto = "El aviso de evacuación se repite en muchos sitios. Mételo en una función llamada evacuar y llámala dos veces."
+pasos = [
+  ["Una función es un trozo de programa con nombre, que usas las veces que quieras. Se crea con def, el nombre, paréntesis y dos puntos.", "editor"],
+  ["Lo de dentro no se hace al crearla, sino cada vez que la llamas escribiendo su nombre con paréntesis: evacuar().", "editor"],
+  ["print, len e input son funciones que ya trae Python. Ahora vas a hacer las tuyas.", "editor"],
+]

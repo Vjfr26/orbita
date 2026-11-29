@@ -1,0 +1,20 @@
+id = "ACA-306"
+orden = 18
+bloque = 3
+titulo = "Elegir algunos"
+tipo = "tarea"
+prioridad = "baja"
+archivo = "sensores.py"
+xp = 20
+minutos = 8
+conceptos = ["for", "if", "append"]
+descripcion = "Guarda en la lista altas las lecturas mayores que 30, en su orden. Luego escribe la lista y Hay X lecturas altas."
+criterios = ["En altas sólo las mayores que 30, en su orden", "Con 30 justos no cuenta"]
+pista_inicial = "for valor in lecturas: y dentro, if valor > 30: altas.append(valor)"
+entrada = ""
+reto = "Los sensores mandan una lista de temperaturas. Quédate con las que pasan de 30 grados y di cuántas son."
+pasos = [
+  ["Un if dentro de un for decide en cada vuelta: así te quedas sólo con los elementos que cumplen algo.", "editor"],
+  ["Para guardarlos, empieza con una lista vacía, altas = [], y en cada vuelta que se cumpla, altas.append(valor).", "editor"],
+  ["Fíjate en las sangrías: el if va dentro del for, y lo del if todavía más adentro, a 8 espacios.", "editor"],
+]

@@ -1,0 +1,20 @@
+id = "ACA-103"
+orden = 3
+bloque = 1
+titulo = "Hacer cuentas"
+tipo = "tarea"
+prioridad = "baja"
+archivo = "oxigeno.py"
+xp = 20
+minutos = 5
+conceptos = ["números", "operaciones"]
+descripcion = "Hay 4 tanques de 250 litros cada uno. Escribe en la consola el total de litros, con la cuenta hecha por Python."
+criterios = ["La consola dice 1000", "La cuenta la hace Python: 4 * 250 dentro del print"]
+pista_inicial = "Dentro del print va la cuenta, sin comillas."
+entrada = ""
+reto = "En la estación hay 4 tanques de oxígeno de 250 litros. Que Python calcule cuántos litros hay en total y lo escriba."
+pasos = [
+  ["Python también hace cuentas: + suma, - resta, * multiplica y / divide. print(2 + 3) escribe 5.", "editor"],
+  ["Ojo: print(\"2 + 3\") escribe el texto 2 + 3 tal cual, porque va entre comillas. Sin comillas, Python hace la cuenta.", "editor"],
+  ["Hay paréntesis, como en matemáticas: (2 + 3) * 4 es 20, pero 2 + 3 * 4 es 14, porque primero se multiplica.", "editor"],
+]

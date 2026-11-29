@@ -109,6 +109,7 @@ class Editor:
         self.t = 0.0
         self.arrastrando = False
         self.ultimo_clic = (0.0, (0, 0))
+        self.ayuda = "Ctrl+S: guardar y disparar"
         self.cargar()
 
     # Archivo
@@ -484,7 +485,7 @@ class Editor:
         s.blit(nombre, (pestana.x + 10, pestana.y + 2))
         if self.sucio:
             pygame.draw.rect(s, px.AMARILLO, (pestana.right - 16, pestana.y + 8, 6, 6))
-        ayuda = px.letra(18).render("Ctrl+S: guardar y disparar", False, px.PLATA)
+        ayuda = px.letra(18).render(self.ayuda, False, px.PLATA)
         s.blit(ayuda, (r.right - ayuda.get_width() - 12, r.y + 9))
         zona = pygame.Rect(r.x + 4, r.y + 32, r.w - 8, r.h - 36)
         texto_zona = pygame.Rect(zona.x + 46, zona.y, zona.w - 46, zona.h)

@@ -1,0 +1,20 @@
+id = "ACA-405"
+orden = 23
+bloque = 4
+titulo = "Diccionarios"
+tipo = "bug"
+prioridad = "baja"
+archivo = "inventario.py"
+xp = 25
+minutos = 8
+conceptos = ["diccionarios", "in"]
+descripcion = "guardar(inventario, cosa, cantidad): si cosa ya está, suma cantidad a lo que había; si no, la añade con esa cantidad. Devuelve el inventario."
+criterios = ["guardar({\"agua\": 10}, \"agua\", 5) deja agua en 15", "guardar({\"agua\": 10}, \"pan\", 3) añade pan con 3", "Devuelve el mismo diccionario"]
+pista_inicial = "if cosa in inventario: para sumar con +=; si no, else: para añadirla."
+entrada = ""
+reto = "El almacén apunta lo que entra, pero machaca lo que había en vez de sumarlo. Arregla la función para que sume o añada."
+pasos = [
+  ["Un diccionario guarda parejas de clave y valor entre llaves: inventario = {\"agua\": 10, \"pan\": 4}. Es como una lista en la que buscas por nombre.", "editor"],
+  ["inventario[\"agua\"] te da 10. Para cambiar o añadir: inventario[\"agua\"] = 12, o inventario[\"sal\"] = 1, que es nueva.", "editor"],
+  ["Con \"agua\" in inventario sabes si existe esa clave. Y con for clave in inventario recorres todas.", "editor"],
+]

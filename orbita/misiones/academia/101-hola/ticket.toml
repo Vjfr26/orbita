@@ -1,0 +1,21 @@
+id = "ACA-101"
+orden = 1
+bloque = 1
+titulo = "Hola, Luna"
+tipo = "tarea"
+prioridad = "baja"
+archivo = "hola.py"
+xp = 20
+minutos = 5
+conceptos = ["print", "textos"]
+descripcion = "Haz que el programa escriba en la consola exactamente: Hola, Luna"
+criterios = ["Usa print con el texto entre comillas", "La consola dice Hola, Luna, con su coma y su mayúscula"]
+pista_inicial = "Copia la forma del ejemplo: print, los paréntesis y el texto entre comillas."
+entrada = ""
+reto = "Ahora tú. En el reto hay un bicho: la consola tiene que decir Hola, Luna. Escríbelo con print, guarda con Ctrl+S y tu robot disparará."
+pasos = [
+  ["¡Te damos la bienvenida a la Academia! Un programa es una lista de órdenes que el ordenador cumple de arriba abajo, una detrás de otra.", ""],
+  ["La orden print escribe en la consola lo que pongas entre sus paréntesis. Si es un texto, va entre comillas: print(\"Hola\").", "editor"],
+  ["Las comillas le dicen a Python «esto es un texto, no una orden». Sin ellas, Python busca algo con ese nombre y se queja.", "editor"],
+  ["Lo que escribe el programa sale aquí, en la consola. Si algo va mal, aquí también te dirá en qué línea.", "consola"],
+]

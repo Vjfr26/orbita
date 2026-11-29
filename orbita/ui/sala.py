@@ -85,8 +85,9 @@ class Dialogo:
                 if int(self.t * 2) % 2:
                     texto = px.letra(19).render("Intro o clic para seguir  ·  Esc salta la guía", False, px.PLATA)
                     s.blit(texto, (r.right - texto.get_width() - 18, r.bottom - 26))
-            elif self.espera == "guardar":
-                texto = px.letra(19).render("Esperando a que guardes con Ctrl+S…", False, px.AMARILLO)
+            elif self.espera in ("guardar", "ejecutar"):
+                aviso = "Esperando a que guardes con Ctrl+S…" if self.espera == "guardar" else "Pulsa Ctrl+S para ejecutarlo…"
+                texto = px.letra(19).render(aviso, False, px.AMARILLO)
                 s.blit(texto, (r.right - texto.get_width() - 18, r.bottom - 26))
 
 
@@ -235,6 +236,8 @@ class Sala:
         self.probar(contar=False)
 
     escribe = True   # aquí la M es una letra: la música se quita con Ctrl+M
+    ROTULO_MISION = "MISIÓN"
+    ZONA_MISION, ZONA_CONSOLA = MISION, CONSOLA
 
     @property
     def tema_musica(self) -> str | None:
@@ -470,12 +473,15 @@ class Sala:
         for b in self.botones:
             if b.evento(e, self.app.sonidos):
                 return
-        if e.type == pygame.MOUSEWHEEL and MISION.collidepoint(pygame.mouse.get_pos()):
+        if e.type == pygame.MOUSEWHEEL and self.ZONA_MISION.collidepoint(pygame.mouse.get_pos()):
             self.desplazamiento_mision = max(0, self.desplazamiento_mision - e.y * 24)
             return
-        respuesta = self.editor.evento(e)
+        respuesta = self._editor_activo().evento(e)
         if respuesta == "guardar":
             self.guardar()
+
+    def _editor_activo(self) -> Editor:
+        return self.editor
 
     def actualizar(self, dt: float) -> None:
         self.t += dt
@@ -495,13 +501,16 @@ class Sala:
             self.cambio_en = None
             self.probar()
         while not self.cola_hilos.empty():
-            tipo, dato = self.cola_hilos.get()
-            if tipo == "pista":
-                self.pensando = False
-                self.dialogo = Dialogo(dato, arriba=True, espera="seguir")
-            else:
-                self._llego(dato)
+            self._recibir(*self.cola_hilos.get())
         self._actualizar_combate(dt)
+
+    def _recibir(self, tipo: str, dato) -> None:
+        """Lo que llega de los hilos: el resultado de las pruebas o la pista de Luna."""
+        if tipo == "pista":
+            self.pensando = False
+            self.dialogo = Dialogo(dato, arriba=True, espera="seguir")
+        else:
+            self._llego(dato)
 
     # Dibujo
 
@@ -511,7 +520,8 @@ class Sala:
         self._hud(s)
         self._mision(s)
         self._consola(s)
-        self.editor.dibujar(s, dt)
+        self._editor_activo().dibujar(s, dt)
+        self._sobre_el_editor(s)
         for b in self.botones:
             b.dibujar(s)
         zona = self._zona_guia()
@@ -526,6 +536,9 @@ class Sala:
             self.dialogo.dibujar(s, dt, self.app.sonidos, self.avatar)
         if self.victoria:
             self.victoria.dibujar(s, dt)
+
+    def _sobre_el_editor(self, s: pygame.Surface) -> None:
+        pass
 
     def _escena(self, s: pygame.Surface) -> None:
         self.combate.dibujar(s, ESCENA, bocadillo=not self.dialogo, probando=self.probando, resultado=self.resultado)
@@ -577,9 +590,9 @@ class Sala:
             _estrella(s, (ANCHO - 200 + k * 26, 24), 10, px.AMARILLO if k < self.mejor else px.GRAFITO)
 
     def _mision(self, s: pygame.Surface) -> None:
-        r = MISION
+        r = self.ZONA_MISION
         px.marco(s, r, FONDO_PANEL)
-        px.texto_con_sombra(s, "MISIÓN", px.letra(16, "titulo"), px.AMARILLO, (r.x + 14, r.y + 12))
+        px.texto_con_sombra(s, self.ROTULO_MISION, px.letra(16, "titulo"), px.AMARILLO, (r.x + 14, r.y + 12))
         cumplido = bool(self.resultado and self.resultado.ocultas_bien)
         contenido = pygame.Rect(r.x + 8, r.y + 30, r.w - 16, r.h - 38)
         s.set_clip(contenido)
@@ -612,7 +625,7 @@ class Sala:
                 pygame.draw.polygon(s, px.PLATA, [(fx - 16, r.bottom - 16), (fx - 6, r.bottom - 16), (fx - 11, r.bottom - 10)])
 
     def _consola(self, s: pygame.Surface) -> None:
-        r = CONSOLA
+        r = self.ZONA_CONSOLA
         px.marco(s, r, (10, 12, 20), px.GRIS)
         px.texto_con_sombra(s, "CONSOLA", px.letra(16, "titulo"), px.LIMA, (r.x + 14, r.y + 12))
         fuente = px.letra(22, "consola")

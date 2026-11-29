@@ -1,0 +1,20 @@
+id = "ACA-105"
+orden = 5
+bloque = 1
+titulo = "Textos"
+tipo = "tarea"
+prioridad = "baja"
+archivo = "bienvenida.py"
+xp = 20
+minutos = 6
+conceptos = ["textos", "f-strings"]
+descripcion = "Con las variables nombre y camarote, escribe: Te damos la bienvenida, Ana. Tu camarote es el 7."
+criterios = ["La consola dice: Te damos la bienvenida, Ana. Tu camarote es el 7.", "Usa las variables: con otro nombre y otro camarote, cambia solo"]
+pista_inicial = "f\"... {nombre}. Tu camarote es el {camarote}.\""
+entrada = ""
+reto = "La puerta de la estación tiene que saludar a quien llega por su nombre y decirle su camarote. Hazlo con un f-string."
+pasos = [
+  ["Los textos también se guardan en variables: nombre = \"Ana\". Y se pegan con +: \"Hola, \" + nombre da Hola, Ana.", "editor"],
+  ["Más cómodo: un f-string. Pon una f delante de las comillas y mete las variables entre llaves: f\"Hola, {nombre}\".", "editor"],
+  ["En las llaves caben números y cuentas: f\"El año que viene tendrás {edad + 1}\". Python cambia lo de las llaves por su valor.", "editor"],
+]

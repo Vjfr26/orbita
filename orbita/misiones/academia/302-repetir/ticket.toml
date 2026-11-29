@@ -1,0 +1,20 @@
+id = "ACA-302"
+orden = 14
+bloque = 3
+titulo = "Repetir: for"
+tipo = "bug"
+prioridad = "baja"
+archivo = "puertas.py"
+xp = 20
+minutos = 6
+conceptos = ["for", "range"]
+descripcion = "Con un for y range, escribe Puerta 1, Puerta 2… hasta Puerta 8, una por línea."
+criterios = ["De Puerta 1 a Puerta 8", "Con un for, no con ocho print"]
+pista_inicial = "¿Dónde empieza range si no le dices nada? ¿Y dónde para?"
+entrada = ""
+reto = "Hay que revisar las 8 puertas del pasillo. El programa empieza a contar en la 0, y las puertas van de la 1 a la 8."
+pasos = [
+  ["Si sabes cuántas veces quieres repetir, usa for con range: for i in range(5): repite 5 veces, con i valiendo 0, 1, 2, 3 y 4.", "editor"],
+  ["range(1, 6) va del 1 al 5: empieza en el primero y para justo antes del segundo. range(0, 10, 2) va de 2 en 2.", "editor"],
+  ["La variable del for cambia sola en cada vuelta: no hace falta sumarle nada, como en el while.", "editor"],
+]

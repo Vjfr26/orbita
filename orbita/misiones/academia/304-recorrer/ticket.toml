@@ -1,0 +1,19 @@
+id = "ACA-304"
+orden = 16
+bloque = 3
+titulo = "Recorrer listas"
+tipo = "tarea"
+prioridad = "baja"
+archivo = "turnos.py"
+xp = 20
+minutos = 6
+conceptos = ["for", "listas"]
+descripcion = "Para cada nombre de la lista turno, escribe: NOMBRE, empieza tu turno. Uno por línea y en el orden de la lista."
+criterios = ["Un aviso por persona, en orden", "Con la lista vacía no escribe nada"]
+pista_inicial = "for nombre in turno: y dentro, un print con un f-string."
+entrada = ""
+reto = "Cada mañana hay que avisar a cada persona de que empieza su turno. Recorre la lista y escribe un aviso para cada una."
+pasos = [
+  ["for también recorre una lista: for nombre in turno: da una vuelta por cada elemento, y nombre va valiendo cada uno.", "editor"],
+  ["Dentro del for usas ese valor como cualquier variable: escribirlo, compararlo o meterlo en un f-string.", "editor"],
+]

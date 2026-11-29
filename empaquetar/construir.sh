@@ -57,7 +57,8 @@ strip --strip-unneeded "$PYDIR/lib/libpython3.11.so.1.0" "$PYDIR"/bin/python3.11
 "$PY" -m pip uninstall -q -y pip setuptools 2>/dev/null || true
 rm -f "$PYDIR"/bin/pip* "$PYDIR"/bin/idle* "$PYDIR"/bin/pydoc* "$PYDIR"/bin/2to3*
 find "$PYDIR" -name "__pycache__" -type d -prune -exec rm -rf {} +
-"$PY" -m compileall -q -j 0 "$LIB" >/dev/null
+# Las misiones son datos para el jugador, y algunas traen errores a propósito: no se compilan
+"$PY" -m compileall -q -j 0 -x "/misiones/" "$LIB" >/dev/null
 
 # Comprobación: el Python empaquetado corre pytest sobre un ticket de verdad
 ORBITA_ESPACIO="$OBRA/prueba" "$PY" -I - <<'EOF'
@@ -69,9 +70,15 @@ carpeta = espacio.preparar(ticket)
 shutil.copy(ticket.carpeta / "referencia.py", espacio.editable(ticket))
 r = pruebas.ejecutar(ticket, carpeta)
 assert r.ocultas_bien, (r.problema, [(p.nombre, p.mensaje) for p in r.pruebas if not p.bien])
+from orbita.contenido import cargar_academia
+leccion = cargar_academia().tickets[0]
+carpeta = espacio.preparar(leccion)
+shutil.copy(leccion.carpeta / "referencia.py", espacio.editable(leccion))
+assert pruebas.ejecutar(leccion, carpeta).ocultas_bien
+assert pruebas.ejecutar_programa(espacio.ejemplo(leccion)).texto.strip()
 import orbita
 assert "/build/paquete/" in orbita.__file__, orbita.__file__
-print("Comprobado: pytest funciona dentro del paquete")
+print("Comprobado: pytest y las lecciones funcionan dentro del paquete")
 EOF
 rm -rf "${OBRA:?}/prueba"
 

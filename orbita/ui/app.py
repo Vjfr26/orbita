@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pygame
 
-from ..contenido import Sector, Ticket, cargar_sectores
+from ..contenido import ACADEMIA, Sector, Ticket, cargar_academia, cargar_sectores
 from ..musica import Musica
 from ..progreso import Progreso
 from ..sonido import Sonidos
@@ -41,6 +41,7 @@ class App:
         pygame.key.set_repeat(380, 32)
         pygame.key.start_text_input()
         self.sectores = sectores or cargar_sectores()
+        self.academia = cargar_academia()
         self.progreso = progreso or Progreso.cargar()
         self.sonidos = Sonidos()
         # Con el audio de mentira (las pruebas) no se compone: no se oiría
@@ -56,11 +57,16 @@ class App:
 
     def ir_a_estacion(self) -> None:
         estacion = Estacion(self)
-        if isinstance(getattr(self.escena, "sector", None), Sector):
-            estacion.sector = self.sectores.index(self.escena.sector)
+        sector = getattr(self.escena, "sector", None)
+        if sector is self.academia:
+            estacion.sector = ACADEMIA
+        elif isinstance(sector, Sector) and sector in self.sectores:
+            estacion.sector = self.sectores.index(sector)
         self.ir(estacion)
 
     def sector_de(self, ticket: Ticket) -> Sector:
+        if ticket.sector == ACADEMIA:
+            return self.academia
         return next(s for s in self.sectores if ticket in s.tickets)
 
     def siguiente_de(self, ticket: Ticket) -> Ticket | None:
@@ -71,6 +77,11 @@ class App:
     def abrir_ticket(self, ticket: Ticket) -> None:
         from .sala import Sala
 
+        if ticket.sector == ACADEMIA:
+            from .aula import Aula
+
+            self.ir(Aula(self, ticket, self.academia, self.academia.lecciones[ticket.id]))
+            return
         self.ir(Sala(self, ticket, self.sector_de(ticket)))
 
     def abrir_sesion(self, sesion) -> None:

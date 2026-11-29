@@ -1,0 +1,20 @@
+id = "ACA-206"
+orden = 12
+bloque = 2
+titulo = "Repaso: ascensor"
+tipo = "tarea"
+prioridad = "baja"
+archivo = "ascensor.py"
+xp = 20
+minutos = 10
+conceptos = ["input", "int", "if", "elif", "else"]
+descripcion = "Pregunta la planta con input() y conviértela con int(). De 0 a 5: Vamos a la planta X. Más de 5: Esa planta no existe. Menos de 0: Aquí no hay sótanos."
+criterios = ["Con 3: Vamos a la planta 3", "Con 9: Esa planta no existe", "Con -1: Aquí no hay sótanos"]
+pista_inicial = "Primero convierte con int(); luego if 0 <= planta <= 5:, elif planta > 5: y else:."
+entrada = "21\n"
+reto = "El ascensor de la estación pregunta a qué planta vas. Sólo hay plantas de la 0 a la 5: contesta según lo que escriban."
+pasos = [
+  ["Repaso del bloque: preguntas con input(), conviertes con int() y decides con if, elif y else. Ya sabes todo lo que hace falta.", ""],
+  ["Para ver si un número está entre dos, junta las comparaciones con and: planta >= 0 and planta <= 5. En Python vale también 0 <= planta <= 5.", "editor"],
+  ["Si algo se resiste, cambia los números del ejemplo y ejecútalo: así ves qué camino sigue Python.", "editor"],
+]

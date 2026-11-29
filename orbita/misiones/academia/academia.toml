@@ -1,0 +1,6 @@
+nombre = "Academia"
+bloques = ["Primeros pasos", "Decidir", "Repetir", "Funciones y datos"]
+descripcion = """
+Para quien no ha programado nunca: Luna te explica cada idea, la pruebas en un ejemplo
+y la usas en un reto corto. Veinticuatro lecciones, y al final, el sector 1.
+"""

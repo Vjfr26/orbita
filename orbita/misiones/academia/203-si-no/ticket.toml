@@ -1,0 +1,20 @@
+id = "ACA-203"
+orden = 9
+bloque = 2
+titulo = "Si no: else"
+tipo = "bug"
+prioridad = "baja"
+archivo = "puerta.py"
+xp = 20
+minutos = 6
+conceptos = ["if", "else", "=="]
+descripcion = "Si la variable clave vale \"luna2026\", escribe Puerta abierta. Si no, escribe Clave incorrecta."
+criterios = ["Con luna2026 escribe Puerta abierta", "Con cualquier otra clave escribe Clave incorrecta"]
+pista_inicial = "Para comparar, ==. Y debajo, un else: con su propio print."
+entrada = ""
+reto = "La puerta del puente de mando pide una clave: si es luna2026 se abre, y si no, avisa de que la clave es incorrecta."
+pasos = [
+  ["Con else dices qué hacer cuando la condición no se cumple: o pasa lo del if, o lo del else. Nunca las dos cosas.", "editor"],
+  ["else va a la misma altura que su if, con dos puntos, y lo suyo también va 4 espacios hacia dentro.", "editor"],
+  ["Para comparar textos también vale ==. Las mayúsculas cuentan: \"Luna\" no es igual que \"luna\".", "editor"],
+]

@@ -1,0 +1,20 @@
+id = "ACA-303"
+orden = 15
+bloque = 3
+titulo = "Listas"
+tipo = "tarea"
+prioridad = "baja"
+archivo = "tripulacion.py"
+xp = 20
+minutos = 7
+conceptos = ["listas", "posiciones", "len", "append"]
+descripcion = "Añade \"Noa\" al final de la lista tripulacion. Después escribe, en tres líneas: el primero de la lista, el último y cuántos hay."
+criterios = ["Noa queda al final de la lista", "Escribe el primero, el último y cuántos son", "Funciona con cualquier lista"]
+pista_inicial = "tripulacion.append(\"Noa\"), y luego tripulacion[0], tripulacion[-1] y len(tripulacion)."
+entrada = ""
+reto = "Ha llegado alguien nuevo a la estación. Añade a Noa a la lista y escribe quién va primero, quién va último y cuántos son."
+pasos = [
+  ["Una lista guarda varios valores en orden, entre corchetes y separados por comas: tripulacion = [\"Ana\", \"Leo\", \"Mía\"].", "editor"],
+  ["Cada uno tiene su posición, y se cuenta desde 0: tripulacion[0] es Ana y tripulacion[2] es Mía. tripulacion[-1] es el último.", "editor"],
+  ["len(tripulacion) dice cuántos hay, y append añade uno al final: tripulacion.append(\"Sam\").", "editor"],
+]

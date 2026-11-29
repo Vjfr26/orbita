@@ -1,0 +1,20 @@
+id = "ACA-202"
+orden = 8
+bloque = 2
+titulo = "Si pasa algo"
+tipo = "tarea"
+prioridad = "baja"
+archivo = "velocidad.py"
+xp = 20
+minutos = 6
+conceptos = ["if", "sangría"]
+descripcion = "Si la velocidad es mayor que 100, escribe ¡Frena!. Si no, nada. Al final, escribe siempre Control hecho."
+criterios = ["Con 120 escribe ¡Frena! y luego Control hecho", "Con 100 o menos escribe sólo Control hecho"]
+pista_inicial = "if velocidad > 100: y, en la línea de abajo y con 4 espacios, el print."
+entrada = ""
+reto = "El panel de la nave tiene que avisar si vas demasiado rápido: si la velocidad pasa de 100, que escriba ¡Frena!"
+pasos = [
+  ["Con if, el programa hace algo sólo si se cumple una condición: if velocidad > 100: y, debajo, lo que tiene que pasar.", "editor"],
+  ["Lo que va dentro del if se escribe 4 espacios hacia dentro. Esa sangría le dice a Python qué líneas dependen de la condición.", "editor"],
+  ["No olvides los dos puntos al final de la línea del if. Lo que va después sin sangría se hace siempre.", "editor"],
+]

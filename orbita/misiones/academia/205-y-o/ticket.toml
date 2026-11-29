@@ -1,0 +1,20 @@
+id = "ACA-205"
+orden = 11
+bloque = 2
+titulo = "Y, o, no"
+tipo = "bug"
+prioridad = "baja"
+archivo = "despegar.py"
+xp = 20
+minutos = 6
+conceptos = ["and", "or", "not"]
+descripcion = "Escribe Despegando si combustible es 80 o más y puerta_cerrada es True. Si falla cualquiera de las dos, escribe Espera."
+criterios = ["Con 90 y la puerta cerrada: Despegando", "Con la puerta abierta: Espera", "Con menos de 80: Espera"]
+pista_inicial = "Las dos condiciones en el mismo if, unidas con and."
+entrada = ""
+reto = "La nave sólo puede despegar con 80 o más de combustible y con la puerta cerrada. Ahora mismo despega aunque la puerta esté abierta."
+pasos = [
+  ["Con and juntas dos condiciones y tienen que cumplirse las dos. Con or basta con que se cumpla una de ellas.", "editor"],
+  ["not le da la vuelta: not True es False. Viene bien con variables de sí o no: if not puerta_cerrada:", "editor"],
+  ["True y False se escriben con la primera letra en mayúscula y sin comillas.", "editor"],
+]

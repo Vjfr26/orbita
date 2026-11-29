@@ -1,0 +1,20 @@
+id = "ACA-404"
+orden = 22
+bloque = 4
+titulo = "Buscar el menor"
+tipo = "bug"
+prioridad = "baja"
+archivo = "radar.py"
+xp = 25
+minutos = 8
+conceptos = ["return", "for", "if"]
+descripcion = "La función mas_cercano(distancias) tiene que devolver el número más pequeño de la lista. Si la lista está vacía (len(distancias) == 0), devuelve None."
+criterios = ["mas_cercano([40, 12, 85]) devuelve 12", "Con la lista vacía devuelve None", "Hecho con un for, sin min()"]
+pista_inicial = "Mira la comparación del if: ¿busca el mayor o el menor? Y antes de nada, comprueba si la lista está vacía."
+entrada = ""
+reto = "El radar apunta las distancias de los asteroides. La función tiene que devolver el más cercano, pero devuelve el más lejano y se rompe sin datos."
+pasos = [
+  ["Dentro de una función cabe todo lo que ya sabes: variables, if, bucles… y al final, return con el resultado.", "editor"],
+  ["Para buscar el menor de una lista: guarda el primero como «el menor por ahora» y, en cada vuelta, si encuentras uno más pequeño, cámbialo.", "editor"],
+  ["Python ya trae min(lista), pero hoy toca hacerlo a mano, para ver cómo funciona por dentro.", "editor"],
+]

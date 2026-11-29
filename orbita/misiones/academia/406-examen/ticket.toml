@@ -1,0 +1,20 @@
+id = "ACA-406"
+orden = 24
+bloque = 4
+titulo = "Examen final"
+tipo = "tarea"
+prioridad = "baja"
+archivo = "avisos.py"
+xp = 25
+minutos = 10
+conceptos = ["funciones", "diccionarios", "for", "if", "f-strings"]
+descripcion = "avisos(inventario) devuelve una lista con un texto por cada cosa con menos de 5 unidades: \"Queda poco: COSA (N)\", en el orden del diccionario."
+criterios = ["avisos({\"agua\": 2, \"pan\": 9}) devuelve [\"Queda poco: agua (2)\"]", "Si no falta nada, devuelve una lista vacía", "Devuelve la lista, no la escribe"]
+pista_inicial = "lista.append(f\"Queda poco: {cosa} ({cantidad})\") dentro de un if cantidad < 5:"
+entrada = ""
+reto = "El almacén quiere un aviso de lo que se está acabando. La función tiene que devolver un aviso por cada cosa con menos de 5 unidades."
+pasos = [
+  ["¡Último reto de la Academia! Junta todo: una función que recibe un diccionario, lo recorre y devuelve una lista de textos.", ""],
+  ["Para recorrer clave y valor a la vez: for cosa, cantidad in inventario.items():. items() da las parejas.", "editor"],
+  ["Cuando lo superes, estarás lista o listo para el sector 1: tickets de verdad, como los de un trabajo de programación.", ""],
+]
